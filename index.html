@@ -25,6 +25,22 @@
   }
 
   *{ margin:0; padding:0; box-sizing:border-box; }
+  @font-face{
+    font-family:'Power Grotesk';
+    src:url('PowerGrotesk-Regular.ttf') format('truetype');
+    font-weight:normal;
+    font-style:normal;
+    font-display:swap;
+  }
+
+  @font-face{
+    font-family:'Mono Regular';
+    src:url('Mono-Regular.ttf') format('truetype');
+    font-weight:normal;
+    font-style:normal;
+    font-display:swap;
+  }
+
   html{ scroll-behavior:smooth; overflow-x:hidden; }
   body{
     background:var(--paper);
@@ -94,8 +110,8 @@
   }
   .nav-name{
     position:absolute; left:50%; top:50%; transform:translate(-50%, -50%);
-    font-family:'Retron2000', sans-serif;
-    font-style:italic; font-size:19px; font-weight:500;
+    font-family:'Mono Regular', 'Retron2000', sans-serif;
+    font-size:22px; letter-spacing:0.02em;
     display:flex; align-items:center; gap:10px;
     white-space:nowrap;
   }
@@ -110,14 +126,14 @@
   .nav-icons a svg{ width:24px; height:24px; }
   .nav-icons a:hover, .nav-icons a:focus-visible{ color:var(--ink); transform:translateY(-2px); }
 
-  /* Below ~700px the centred name and right-aligned icons no longer have
-     room to coexist (confirmed via live measurement: fine down to 750px,
-     already overlapping by 650px) — fall back to the original left-name/
+  /* Below ~820px the centred name and right-aligned icons no longer have
+     room to coexist (re-measured after the name moved to the wider Mono
+     Regular font: overlaps up to ~800px) — fall back to the original left-name/
      right-icons flow rather than let them collide. The GALLERY pill drops
      its label and rides along as just its 2x2 glyph so the header row
      still fits; everything else about it (border, colour, hover, burst)
      is unchanged. */
-  @media (max-width:700px){
+  @media (max-width:820px){
     nav{ justify-content:flex-start; gap:8px 12px; padding:14px 14px; flex-wrap:wrap; }
     .nav-name{ position:static; transform:none; }
     .nav-icons{ gap:13px; margin-left:auto; }
@@ -248,10 +264,8 @@
     pointer-events:none;
   }
   .orb-slot:hover .orb-slot-label, .orb-slot:focus-within .orb-slot-label{ color:var(--accent); }
-  /* Hidden per the person's request — the editorial .orb-info-card (below)
-     already surfaces the category + sub-filter summary, so this separate
-     hover flyout was redundant. Left in the DOM/JS (renderSubflyout() still
-     populates it) in case it's wanted back, just not shown. */
+  /* Hidden per the person's request. Left in the DOM/JS (renderSubflyout()
+     still populates it) in case it's wanted back, just not shown. */
   .orb-subflyout{
     display:none !important;
     position:absolute;
@@ -290,55 +304,10 @@
   }
   .orb-subflyout button:hover{ color:var(--accent); }
 
-  /* Editorial hover card: technical-interface info panel that appears beside an
-     orb on hover, distinct from the sub-filter subflyout above. */
-  .orb-info-card{
-    position:absolute; top:50%; left:100%; transform:translate(0, -50%);
-    display:flex; flex-direction:column; gap:7px;
-    width:200px; margin-left:26px; padding:16px 18px;
-    background:rgba(10,10,11,0.85);
-    border:1px solid var(--line);
-    backdrop-filter:blur(6px);
-    opacity:0; pointer-events:none;
-    transition:opacity 0.3s ease, transform 0.3s ease;
-    z-index:6;
-  }
-  .orb-info-card::before{
-    content:''; position:absolute; top:50%; left:-26px; width:26px; height:1px; background:var(--line);
-  }
-  .orb-info-mark{ width:8px; height:8px; border:1px solid var(--accent); display:inline-block; margin-right:8px; flex:none; }
-  .orb-info-tag{
-    display:flex; align-items:center;
-    font-family:'Retron2000', sans-serif; font-size:12px; letter-spacing:0.14em; text-transform:uppercase;
-    color:var(--ink);
-  }
-  .orb-info-desc{
-    font-family:'Retron2000', sans-serif; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase;
-    color:var(--muted); line-height:1.5;
-  }
-  .orb-info-cta{
-    margin-top:2px; align-self:flex-start;
-    background:none; border:none; padding:0; cursor:pointer;
-    font-family:'Retron2000', sans-serif; font-size:11px; letter-spacing:0.1em; text-transform:uppercase;
-    color:var(--accent);
-    transition:color 0.25s ease, transform 0.25s ease;
-  }
-  .orb-info-cta:hover, .orb-info-cta:focus-visible{ color:var(--ink); transform:translateX(3px); }
-  .orb-slot:hover .orb-info-card, .orb-slot:focus-within .orb-info-card{ opacity:1; pointer-events:auto; transform:translate(6px, -50%); }
-  .orb-slot-row-right .orb-info-card{ left:auto; right:100%; margin-left:0; margin-right:26px; }
-  .orb-slot-row-right .orb-info-card::before{ left:auto; right:-26px; }
-  .orb-slot-row-right:hover .orb-info-card, .orb-slot-row-right:focus-within .orb-info-card{ transform:translate(-6px, -50%); }
-  .orb-slot-row-tactical .orb-info-card{ left:auto; right:100%; margin-left:0; margin-right:26px; }
-  .orb-slot-row-tactical .orb-info-card::before{ left:auto; right:-26px; }
-  .orb-slot-row-tactical:hover .orb-info-card, .orb-slot-row-tactical:focus-within .orb-info-card{ transform:translate(-6px, -50%); }
-
   @media (max-width:900px){
     .home-hero{ padding:20px 16px 40px; }
     .orb-diagram{ height:min(105vw, 560px); min-height:380px; }
     .orb-subflyout{ padding:10px 14px; }
-    .orb-info-card{ width:min(46vw, 176px); margin-left:16px; padding:12px 14px; }
-    .orb-slot-row-right .orb-info-card{ margin-right:16px; }
-    .orb-slot-row-tactical .orb-info-card{ margin-right:16px; }
   }
 
   /* Phones: the orb diagram switches to a taller box so the 2-column
@@ -529,7 +498,7 @@
      glyph, and margin-right drops from auto to a fixed gap so the button
      sits next to the name rather than shoving it to the far edge (the
      right-side icons then hold the right edge via their own margin-left). */
-  @media (max-width:700px){
+  @media (max-width:820px){
     .nav-gallery-btn{ padding:8px 10px; margin-right:12px; }
   }
   .gallery-glyph{
@@ -763,6 +732,10 @@
     .lightbox-nav--prev{ left:12px; }
     .lightbox-nav--next{ right:12px; }
   }
+  /* Body text in Power Grotesk; Retron2000 stays on headings, labels and buttons. */
+  .about-text p, .education-list li, .detail-info p, .gallery-about-sub, .empty-state{
+    font-family:'Power Grotesk', sans-serif;
+  }
 </style>
 </head>
 <body>
@@ -836,35 +809,26 @@
         <div class="orb-slot orb-slot-about" id="slotAbout">
           <button class="orb-hotspot" id="hotspotAbout" aria-label="View About Me"></button>
           <div class="orb-slot-label">about me</div>
-          <div class="orb-info-card" id="infoCardAbout">
-            <div class="orb-info-tag"><span class="orb-info-mark"></span>About Me</div>
-            <div class="orb-info-desc">2D/3D Artist — Melbourne, VIC</div>
-            <button type="button" class="orb-info-cta" id="ctaAbout">View Profile →</button>
-          </div>
         </div>
         <div class="orb-slot orb-slot-row-left" id="slotRowLeft">
           <button class="orb-hotspot" id="hotspotRowLeft" aria-label="View category"></button>
           <div class="orb-slot-label"></div>
           <div class="orb-subflyout" id="subflyoutRowLeft"></div>
-          <div class="orb-info-card" id="infoCardRowLeft"></div>
         </div>
         <div class="orb-slot orb-slot-row-mid" id="slotRowMid">
           <button class="orb-hotspot" id="hotspotRowMid" aria-label="View category"></button>
           <div class="orb-slot-label"></div>
           <div class="orb-subflyout" id="subflyoutRowMid"></div>
-          <div class="orb-info-card" id="infoCardRowMid"></div>
         </div>
         <div class="orb-slot orb-slot-row-right" id="slotRowRight">
           <button class="orb-hotspot" id="hotspotRowRight" aria-label="View category"></button>
           <div class="orb-slot-label"></div>
           <div class="orb-subflyout" id="subflyoutRowRight"></div>
-          <div class="orb-info-card" id="infoCardRowRight"></div>
         </div>
         <div class="orb-slot orb-slot-row-tactical" id="slotRowTactical">
           <button class="orb-hotspot" id="hotspotRowTactical" aria-label="View category"></button>
           <div class="orb-slot-label"></div>
           <div class="orb-subflyout" id="subflyoutRowTactical"></div>
-          <div class="orb-info-card" id="infoCardRowTactical"></div>
         </div>
       </div>
     </div>
@@ -1739,34 +1703,6 @@
       });
       el.appendChild(btn);
     });
-  }
-
-  // Editorial hover card (Step 03): technical-interface info panel distinct
-  // from the sub-filter subflyout above — a title, a one-line description
-  // built from the category's real sub-filters, and a "View Projects" CTA
-  // that navigates the same way the orb itself does.
-  function renderInfoCard(el, cat){
-    el.innerHTML = '';
-    const tag = document.createElement('div');
-    tag.className = 'orb-info-tag';
-    const mark = document.createElement('span');
-    mark.className = 'orb-info-mark';
-    tag.appendChild(mark);
-    tag.appendChild(document.createTextNode(CATEGORY_LABELS[cat]));
-    const desc = document.createElement('div');
-    desc.className = 'orb-info-desc';
-    desc.textContent = SUB_CATS[cat].filter(([sub]) => sub !== 'all').map(([, label]) => label.toUpperCase()).join(' · ');
-    const cta = document.createElement('button');
-    cta.type = 'button';
-    cta.className = 'orb-info-cta';
-    cta.textContent = 'View Projects →';
-    cta.addEventListener('click', (e) => {
-      e.stopPropagation();
-      showCategory(cat, 'all');
-    });
-    el.appendChild(tag);
-    el.appendChild(desc);
-    el.appendChild(cta);
   }
 
   /* =========================================================
@@ -2856,8 +2792,6 @@
         if(hotspotEl) hotspotEl.setAttribute('aria-label', 'View ' + CATEGORY_LABELS[cat]);
         const flyoutEl = document.getElementById(capId('subflyout', domId));
         if(flyoutEl) renderSubflyout(flyoutEl, cat);
-        const infoCardEl = document.getElementById(capId('infoCard', domId));
-        if(infoCardEl) renderInfoCard(infoCardEl, cat);
       });
     }
 
@@ -2994,8 +2928,6 @@
         WireframeSystem.focus(r.left + r.width / 2, r.top + r.height / 2);
       });
       hotspot.addEventListener('pointerleave', () => { about.hovering = false; WireframeSystem.unfocus(); });
-      const cta = document.getElementById('ctaAbout');
-      if(cta) cta.addEventListener('click', (e) => { e.stopPropagation(); goAbout(); });
     })();
 
     // Each row hotspot is a fixed screen slot (left/centre/right), each
