@@ -564,10 +564,12 @@
   }
 
   /* ---------- ARCHIVE (the gallery screen) ----------
-     Every work as one big title list, newest first; hovering a title
-     cross-fades its image into the sticky preview on the right. Phones
-     (no hover) get a small thumbnail on each row instead. */
-  .archive-filters{ display:flex; flex-wrap:wrap; gap:8px 24px; margin:4px 0 34px; }
+     One shared, filtered, newest-first list of works (archiveEntries) drawn
+     by one of three views — List / Fan / 2 Col — chosen in the bar beside
+     the filters. Filter, view and browsing position persist across views
+     and visits to a project page. */
+  .archive-bar{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:14px 32px; margin:4px 0 34px; }
+  .archive-filters{ display:flex; flex-wrap:wrap; gap:8px 24px; }
   .archive-filter{
     background:none; border:none; border-bottom:1px solid transparent; padding:4px 0; cursor:pointer;
     font-family:'Retron2000', sans-serif; font-size:12px; letter-spacing:0.14em; text-transform:uppercase;
@@ -576,46 +578,183 @@
   .archive-filter sup{ font-size:9px; letter-spacing:0.08em; margin-left:5px; opacity:0.75; }
   .archive-filter:hover, .archive-filter:focus-visible{ color:var(--ink); }
   .archive-filter.active{ color:var(--accent); border-bottom-color:var(--accent); }
-  .archive{ display:grid; grid-template-columns:minmax(0, 1.35fr) minmax(0, 1fr); gap:56px; align-items:start; }
-  .archive-list{ list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
-  .archive-row{ border-bottom:1px solid var(--line); }
+  .archive-views{ display:flex; align-items:center; gap:0; border:1px solid var(--line); }
+  .archive-view{
+    background:none; border:none; border-left:1px solid var(--line); padding:7px 12px; cursor:pointer;
+    font-family:'Retron2000', sans-serif; font-size:11px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--muted); transition:color 0.25s ease, background 0.25s ease;
+  }
+  .archive-view:first-child{ border-left:none; }
+  .archive-view:hover, .archive-view:focus-visible{ color:var(--ink); }
+  .archive-view.active{ color:var(--paper); background:var(--ink); }
+  .archive-view:disabled{ opacity:0.3; cursor:default; color:var(--muted); background:none; }
+  .archive-stage{ transition:opacity 0.22s ease; }
+  .archive-stage.switching{ opacity:0; }
+  .archive-empty{ list-style:none; }
+
+  /* List — editorial: big titles, numbers left, category/year right, fine
+     dividers with a short tick where each one starts. */
+  .archive-list{ list-style:none; margin:0; padding:0; border-top:1px solid var(--line); position:relative; }
+  .archive-row{ border-bottom:1px solid var(--line); position:relative; }
+  .archive-row::before{ content:''; position:absolute; left:0; bottom:-1px; width:18px; height:1px; background:rgba(242,240,234,0.55); }
   .archive-link{
-    width:100%; display:grid; grid-template-columns:44px minmax(0, 1fr) auto; align-items:baseline; gap:14px;
-    padding:16px 0; background:none; border:none; cursor:pointer; text-align:left;
+    width:100%; display:grid; grid-template-columns:64px minmax(0, 1fr) auto; align-items:center; gap:24px;
+    padding:clamp(14px, 1.5vw, 22px) 0; background:none; border:none; cursor:pointer; text-align:left; color:inherit;
   }
   .archive-thumb{ display:none; }
-  .archive-idx{ font-family:'Retron2000', sans-serif; font-size:11px; letter-spacing:0.12em; color:var(--muted); opacity:0.7; }
+  .archive-idx{ font-family:'Retron2000', sans-serif; font-size:12px; letter-spacing:0.12em; color:var(--muted); opacity:0.75; align-self:start; padding-top:0.7em; }
   .archive-title{
-    font-family:'Retron2000', sans-serif; font-size:clamp(24px, 3.3vw, 44px); line-height:1.05;
-    color:rgba(242,240,234,0.38); overflow-wrap:anywhere;
-    transition:color 0.3s ease, transform 0.45s cubic-bezier(.2,.7,.2,1);
+    font-family:'Retron2000', sans-serif; font-size:clamp(34px, 5.4vw, 86px); line-height:0.98; letter-spacing:-0.01em;
+    color:rgba(242,240,234,0.36); overflow-wrap:anywhere;
+    transition:color 0.35s ease, transform 0.55s cubic-bezier(.2,.7,.2,1);
   }
-  .archive-title sup{ font-size:0.3em; letter-spacing:0.1em; margin-left:0.45em; color:var(--muted); vertical-align:top; position:relative; top:0.25em; }
-  .archive-cat{ font-family:'Retron2000', sans-serif; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); white-space:nowrap; }
-  .archive-row.current .archive-title, .archive-link:focus-visible .archive-title{ color:var(--ink); }
-  .archive-link:hover .archive-title{ color:var(--ink); transform:translateX(8px); }
-  .archive-row.current .archive-cat{ color:var(--accent); }
-  .archive-empty{ list-style:none; }
-  .archive-preview{ position:sticky; top:110px; }
-  .archive-frame{ position:relative; aspect-ratio:4/5; overflow:hidden; border:1px solid var(--line); background:var(--card); }
-  .archive-frame img{
-    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
-    opacity:0; transform:scale(1.04); transition:opacity 0.45s ease, transform 1.2s cubic-bezier(.2,.7,.2,1);
+  .archive-side{
+    display:flex; flex-direction:column; align-items:flex-end; gap:6px; white-space:nowrap;
+    font-family:'Retron2000', sans-serif; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted);
+    transition:color 0.35s ease;
   }
-  .archive-frame img.show{ opacity:1; transform:scale(1); }
-  .archive-meta{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-top:14px; }
-  .archive-meta-title{ font-family:'Retron2000', sans-serif; font-size:15px; color:var(--ink); }
-  .archive-meta-cap{ font-family:'Retron2000', sans-serif; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-top:6px; }
-  .archive-meta-cta{ font-family:'Retron2000', sans-serif; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent); white-space:nowrap; }
+  .archive-year{ opacity:0.65; }
+  .archive-list.hovering .archive-title{ color:rgba(242,240,234,0.16); }
+  .archive-row.current .archive-title, .archive-link:focus-visible .archive-title{ color:var(--ink); transform:translateX(12px); }
+  .archive-row.current .archive-side{ color:var(--ink); }
+  .archive-row.recent .archive-idx{ color:var(--ink); opacity:1; }
 
-  @media (max-width:900px){
-    .archive{ grid-template-columns:minmax(0, 1fr); }
-    .archive-preview{ display:none; }
+  /* Floating preview — trails the pointer beside the hovered title (JS
+     sets its transform every frame); two stacked images cross-fade. */
+  .archive-float{
+    position:fixed; left:0; top:0; z-index:15; pointer-events:none;
+    /* 4/5 is only the size before the first image loads: JS (fitFloat in
+       renderArchiveList) then sets width/height to the artwork's own
+       aspect ratio, and the frame eases between sizes. */
+    width:clamp(220px, 21vw, 300px); aspect-ratio:4/5;
+    opacity:0; transition:opacity 0.3s ease, width 0.35s ease, height 0.35s ease; will-change:transform, opacity;
+  }
+  .archive-float.show{ opacity:1; }
+  .archive-float-frame{
+    position:relative; width:100%; height:100%; overflow:hidden;
+    border:1px solid rgba(242,240,234,0.22); background:#0d0d0e; box-shadow:0 20px 60px rgba(0,0,0,0.6);
+  }
+  .archive-float-frame img{
+    /* contain, not cover: the frame already matches the artwork's ratio, so
+       this fills it exactly — and never crops while the frame is resizing. */
+    position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
+    opacity:0; transform:scale(1.06); transition:opacity 0.4s ease, transform 1.1s cubic-bezier(.2,.7,.2,1);
+  }
+  .archive-float-frame img.show{ opacity:1; transform:scale(1); }
+  /* Technical corner marks and a small label under the frame. */
+  .archive-float::before, .archive-float::after{ content:''; position:absolute; width:10px; height:10px; border-color:rgba(242,240,234,0.7); border-style:solid; z-index:1; }
+  .archive-float::before{ top:-5px; left:-5px; border-width:1px 0 0 1px; }
+  .archive-float::after{ bottom:-5px; right:-5px; border-width:0 1px 1px 0; }
+  .archive-float-cap{
+    position:absolute; left:0; right:0; top:calc(100% + 10px); display:flex; justify-content:space-between;
+    font-family:'Retron2000', sans-serif; font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted);
+  }
+
+
+  /* Fan — overlapping cards on an arc in CSS 3D. JS sets each card's
+     transform from its distance to the (spring-animated) centre. */
+  .archive-fan{
+    position:relative; height:clamp(440px, 62vh, 600px); margin-top:8px;
+    perspective:1700px; perspective-origin:50% 40%;
+    cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; outline:none;
+  }
+  .archive-fan.dragging{ cursor:grabbing; }
+  .archive-fan-deck{ position:absolute; inset:0; transform-style:preserve-3d; will-change:transform; pointer-events:none; }
+  .archive-card{
+    position:absolute; left:50%; top:46%; width:clamp(210px, 19vw, 270px); aspect-ratio:4/5;
+    margin:0; padding:0; border:none; background:none; cursor:pointer;
+    transform-origin:50% 50%; will-change:transform, opacity; backface-visibility:hidden; pointer-events:auto;
+  }
+  .archive-card-face{
+    position:absolute; inset:0; overflow:hidden; background:#0d0d0e;
+    border:1px solid rgba(242,240,234,0.16); box-shadow:0 26px 60px rgba(0,0,0,0.55);
+    transition:border-color 0.35s ease;
+  }
+  /* The 4/5 card size above is only used until the artwork loads: JS
+     (fitCard in renderArchiveFan) then sizes each card to its artwork's own
+     aspect ratio, so contain fills it exactly and never crops. */
+  .archive-card img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; -webkit-user-drag:none; }
+  .archive-card-shade{ position:absolute; inset:0; background:#0A0A0B; pointer-events:none; }
+  .archive-card-idx{
+    position:absolute; left:10px; top:9px; z-index:1;
+    font-family:'Retron2000', sans-serif; font-size:10px; letter-spacing:0.14em; color:rgba(242,240,234,0.8);
+    text-shadow:0 1px 6px rgba(0,0,0,0.8);
+  }
+  .archive-card.centre .archive-card-face{ border-color:rgba(242,240,234,0.55); }
+  .archive-card:hover .archive-card-face, .archive-card:focus-visible .archive-card-face{ border-color:rgba(242,240,234,0.8); }
+  .archive-card:focus-visible{ outline:none; }
+  /* Corner marks on the centred card. */
+  .archive-card.centre::before, .archive-card.centre::after{ content:''; position:absolute; width:12px; height:12px; border-color:rgba(242,240,234,0.75); border-style:solid; }
+  .archive-card.centre::before{ top:-7px; left:-7px; border-width:1px 0 0 1px; }
+  .archive-card.centre::after{ bottom:-7px; right:-7px; border-width:0 1px 1px 0; }
+
+  .archive-fan-foot{
+    display:grid; grid-template-columns:1fr auto 1fr; align-items:end; gap:24px;
+    border-top:1px solid var(--line); padding-top:18px; margin-top:6px;
+  }
+  .archive-fan-cap{ min-width:0; }
+  .archive-fan-title{ font-family:'Retron2000', sans-serif; font-size:clamp(22px, 2.6vw, 36px); line-height:1.05; color:var(--ink); overflow-wrap:anywhere; }
+  .archive-fan-meta{ margin-top:8px; font-family:'Retron2000', sans-serif; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); }
+  .archive-fan-nav{ display:flex; align-items:center; gap:14px; }
+  .archive-fan-btn{
+    width:40px; height:40px; border:1px solid var(--line); background:none; color:var(--ink); cursor:pointer;
+    font-family:'Retron2000', sans-serif; font-size:14px; transition:border-color 0.25s ease, background 0.25s ease;
+  }
+  .archive-fan-btn:hover, .archive-fan-btn:focus-visible{ border-color:rgba(242,240,234,0.6); background:rgba(255,255,255,0.04); }
+  .archive-fan-btn:disabled{ opacity:0.3; cursor:default; }
+  .archive-fan-count{ font-family:'Retron2000', sans-serif; font-size:11px; letter-spacing:0.14em; color:var(--muted); min-width:64px; text-align:center; }
+  .archive-fan-open{
+    justify-self:end; background:none; border:none; border-bottom:1px solid var(--accent); padding:4px 0; cursor:pointer;
+    font-family:'Retron2000', sans-serif; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent);
+  }
+  .archive-fan-open:hover, .archive-fan-open:focus-visible{ color:var(--ink); border-color:var(--ink); }
+  .archive-fan-hint{ margin-top:14px; font-family:'Retron2000', sans-serif; font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); opacity:0.6; text-align:center; }
+
+
+  /* 2 Col — large artwork tiles in two columns, caption underneath. */
+  .archive-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:clamp(40px, 5vw, 72px) clamp(24px, 3vw, 44px); }
+  .archive-tile{ display:block; width:100%; padding:0; border:none; background:none; color:inherit; text-align:left; cursor:pointer;
+    opacity:0; transform:translateY(28px); transition:opacity 0.7s ease, transform 0.9s cubic-bezier(.2,.7,.2,1); }
+  .archive-tile.in{ opacity:1; transform:none; }
+  /* Masonry (JS: layoutMasonry in renderArchiveGrid). Each frame takes its
+     artwork's own aspect ratio (set inline), tiles are absolutely placed in
+     two columns, each into whichever column is shorter. Until the image
+     sizes are known the grid stays hidden; below 640px the plain one-column
+     grid is used. */
+  .archive-grid.pending{ visibility:hidden; }
+  .archive-grid.masonry{ display:block; position:relative; }
+  .archive-grid.masonry .archive-tile{ position:absolute; top:0; left:0; }
+  .archive-tile-frame{ display:block; position:relative; aspect-ratio:4/5; overflow:hidden; background:#0d0d0e; border:1px solid var(--line); transition:border-color 0.4s ease; }
+  .archive-tile-frame img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; transform:scale(1.001); transition:transform 0.9s cubic-bezier(.2,.7,.2,1), opacity 0.5s ease; opacity:0; }
+  .archive-tile-frame img.loaded{ opacity:1; }
+  .archive-tile:hover .archive-tile-frame img, .archive-tile:focus-visible .archive-tile-frame img{ transform:scale(1.035); }
+  .archive-tile:hover .archive-tile-frame, .archive-tile:focus-visible .archive-tile-frame{ border-color:rgba(242,240,234,0.45); }
+  .archive-tile:focus-visible{ outline:none; }
+  /* Technical corner marks, shown on hover and on the work last visited. */
+  .archive-tile-frame::before, .archive-tile-frame::after{ content:''; position:absolute; z-index:1; width:14px; height:14px; border-color:rgba(242,240,234,0.8); border-style:solid; opacity:0; transition:opacity 0.35s ease; }
+  .archive-tile-frame::before{ top:8px; left:8px; border-width:1px 0 0 1px; }
+  .archive-tile-frame::after{ bottom:8px; right:8px; border-width:0 1px 1px 0; }
+  .archive-tile:hover .archive-tile-frame::before, .archive-tile:hover .archive-tile-frame::after,
+  .archive-tile:focus-visible .archive-tile-frame::before, .archive-tile:focus-visible .archive-tile-frame::after,
+  .archive-tile.recent .archive-tile-frame::before, .archive-tile.recent .archive-tile-frame::after{ opacity:1; }
+  .archive-tile-cap{ display:grid; grid-template-columns:auto minmax(0, 1fr) auto; align-items:baseline; gap:16px; margin-top:16px; padding-top:14px; border-top:1px solid var(--line); transition:border-color 0.4s ease; }
+  .archive-tile-idx{ font-family:'Retron2000', sans-serif; font-size:11px; letter-spacing:0.12em; color:var(--muted); }
+  .archive-tile-title{ font-family:'Retron2000', sans-serif; font-size:clamp(18px, 1.7vw, 24px); line-height:1.1; color:var(--ink); overflow-wrap:anywhere; transition:transform 0.55s cubic-bezier(.2,.7,.2,1); }
+  /* Hover: the title slides over a touch and the caption rule brightens. */
+  .archive-tile:hover .archive-tile-title, .archive-tile:focus-visible .archive-tile-title{ transform:translateX(6px); }
+  .archive-tile:hover .archive-tile-cap, .archive-tile:focus-visible .archive-tile-cap{ border-top-color:rgba(242,240,234,0.45); }
+  .archive-tile-meta{ font-family:'Retron2000', sans-serif; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); white-space:nowrap; text-align:right; }
+  .archive-tile.recent .archive-tile-idx{ color:var(--ink); }
+  @media (max-width:640px){ .archive-grid{ grid-template-columns:minmax(0, 1fr); } }
+
+  @media (max-width:900px), (hover:none){
+    .archive-float{ display:none; }
     .archive-link{ grid-template-columns:64px minmax(0, 1fr); grid-template-rows:auto auto; column-gap:16px; row-gap:6px; align-items:center; padding:12px 0; }
     .archive-thumb{ display:block; grid-row:1 / span 2; width:64px; height:64px; object-fit:cover; border:1px solid var(--line); background:var(--card); }
     .archive-idx{ display:none; }
     .archive-title{ font-size:clamp(20px, 5.6vw, 28px); color:var(--ink); align-self:end; }
-    .archive-cat{ grid-column:2; align-self:start; }
+    .archive-side{ grid-column:2; align-self:start; flex-direction:row; gap:12px; }
+    .archive-row.current .archive-title{ transform:none; }
   }
 
   /* ---------- DETAIL SCREEN (project page) ----------
@@ -1139,6 +1278,9 @@
     const prevBehavior = rootEl.style.scrollBehavior;
     rootEl.style.scrollBehavior = 'auto';
     window.scrollTo(0, 0);
+    // Back on the Archive from a project page or About: return to the work
+    // the visitor was on rather than the top of the list.
+    if(name === 'gallery' && (prevScreen === 'detail' || prevScreen === 'about')) restoreArchivePosition();
     rootEl.style.scrollBehavior = prevBehavior;
     // The header's GALLERY pill is hidden while the gallery screen itself is
     // open (you're already there); it stays visible on every other screen.
@@ -1309,16 +1451,37 @@
      GALLERY SCREEN — a straightforward alternative to the orb
      navigation that reaches every destination the orbs do (the orbs
      themselves are untouched). Four discipline sections use the same
-     .work-grid / .work-card system as the category screen; a fifth,
-     About Me, is a single navigation card (not a work grid) that
-     opens the existing About screen. A work card opens the detail
+     .work-grid / .work-card system as the category screen. The Archive
+     shows creative work only: About Me is reached from the homepage's
+     central orb, not from here. A work card opens the detail
      view (main image already click-to-zoom); every screen reached
      from here has its Back button return to the gallery. Technical
      Art has no pieces yet, so it renders a styled placeholder rather
      than being omitted.
   ========================================================= */
   const GALLERY_CATS = [['3d', '3D Art'], ['2d', '2D Art'], ['projects', 'Projects'], ['tactical', 'Technical Art']];
-  let archiveFilter = 'all';
+  // The three Archive views. Fan and 2 Col are built next; until then their
+  // buttons are shown but disabled.
+  const ARCHIVE_VIEWS = [['list', 'List', true], ['fan', 'Fan', true], ['grid', '2 Col', true]];
+
+  // Shared Archive state — every view reads the same filter and focus, and
+  // it's kept for the tab's session so a trip to a project page (or a
+  // reload) comes back to the same filter, view and work.
+  const archiveState = (function(){
+    let saved = {};
+    try { saved = JSON.parse(sessionStorage.getItem('archiveState') || '{}') || {}; } catch(e){}
+    const views = ARCHIVE_VIEWS.filter(v => v[2]).map(v => v[0]);
+    return {
+      filter: saved.filter || 'all',
+      view: views.includes(saved.view) ? saved.view : 'list',
+      // key of the work last hovered/opened ('w<index>'); an old saved
+      // 'about' (from when About Me was in the Archive) is dropped.
+      focus: (saved.focus && saved.focus !== 'about') ? saved.focus : null,
+    };
+  })();
+  function saveArchiveState(){
+    try { sessionStorage.setItem('archiveState', JSON.stringify(archiveState)); } catch(e){}
+  }
 
   // Every work, newest year first (ties keep their original order).
   function archiveItems(){
@@ -1328,15 +1491,87 @@
       .map(x => x.item);
   }
 
+  // The one data source for all three views: the filtered works in archive
+  // order, numbered. Works only: About Me is reached from the homepage orb,
+  // not from the Archive.
+  function archiveEntries(){
+    const all = archiveItems();
+    const f = archiveState.filter;
+    const items = f === 'all' ? all : all.filter(it => it.medium === f);
+    const entries = items.map((item, n) => {
+      const inCat = WORK_DATA.filter(it => it.medium === item.medium);
+      const year = itemYear(item);
+      return {
+        key: 'w' + WORK_DATA.indexOf(item),
+        idx: String(n + 1).padStart(2, '0'),
+        title: item.title,
+        year: year !== 'Unknown' ? year : '',
+        cat: CATEGORY_LABELS[item.medium] || item.medium,
+        thumb: item.thumb || item.full,
+        full: item.full || item.thumb,
+        open: () => openFromGallery(item.medium, inCat.indexOf(item)),
+      };
+    });
+    return { all, entries };
+  }
+
+  // Remembers which work the visitor was on, for every view.
+  function setArchiveFocus(key){ archiveState.focus = key; saveArchiveState(); }
+
+  // ---- Fan + All only: a shuffled, balanced card arrangement ----
+  // Only the Fan's card order changes; the data, the numbering and the
+  // List / 2 Col order stay as they are. The arrangement is drawn afresh
+  // when the visitor enters the Fan (view switch, picking All, arriving at
+  // the Archive) and kept while they come back from a project page, so the
+  // browsing position isn't lost. "Balanced": works are dealt by category
+  // with no two of the same category side by side where that's possible
+  // (so 2D/3D/Projects — and portrait/landscape — interleave), with the
+  // category picked at random weighted by how many it has left, so no
+  // clump is left for the end.
+  let fanOrder = null;          // keys in the current shuffled order
+  let fanReshuffle = true;      // draw a new arrangement on the next Fan render
+  function shuffledFanEntries(entries){
+    const works = entries;
+    const sameSet = fanOrder && fanOrder.length === works.length && works.every(e => fanOrder.includes(e.key));
+    if(fanReshuffle || !sameSet){
+      const pools = {};
+      works.forEach(e => { (pools[e.cat] = pools[e.cat] || []).push(e); });
+      Object.values(pools).forEach(p => {
+        for(let i = p.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+      });
+      const out = [];
+      let prev = null;
+      while(out.length < works.length){
+        const cats = Object.keys(pools).filter(c => pools[c].length);
+        // Must take the biggest pile now if it would otherwise end up clumped.
+        const left = works.length - out.length;
+        const big = cats.find(c => pools[c].length > (left - pools[c].length) && c !== prev);
+        const options = big ? [big] : (cats.length > 1 ? cats.filter(c => c !== prev) : cats);
+        let r = Math.random() * options.reduce((s, c) => s + pools[c].length, 0), pick = options[0];
+        for(const c of options){ r -= pools[c].length; if(r < 0){ pick = c; break; } }
+        out.push(pools[pick].pop());
+        prev = pick;
+      }
+      fanOrder = out.map(e => e.key);
+      fanReshuffle = false;
+    }
+    const byKey = new Map(works.map(e => [e.key, e]));
+    return fanOrder.map(k => byKey.get(k));
+  }
+
+  let archiveTeardown = null;   // stops the current view's loops/listeners when it's replaced
   function renderGallery(){
     const body = document.getElementById('galleryBody');
+    if(archiveTeardown){ archiveTeardown(); archiveTeardown = null; }
     body.innerHTML = '';
-    const all = archiveItems();
+    const { all, entries } = archiveEntries();
 
     const years = all.map(it => parseInt(itemYear(it), 10)).filter(Boolean);
     const countEl = document.getElementById('galleryCount');
     if(countEl) countEl.textContent = all.length + ' works · ' + Math.min(...years) + '–' + Math.max(...years);
 
+    const bar = document.createElement('div');
+    bar.className = 'archive-bar';
     // Filters: All + each discipline, with counts.
     const filters = document.createElement('div');
     filters.className = 'archive-filters';
@@ -1344,93 +1579,734 @@
       const n = key === 'all' ? all.length : all.filter(it => it.medium === key).length;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'archive-filter' + (archiveFilter === key ? ' active' : '');
+      btn.className = 'archive-filter' + (archiveState.filter === key ? ' active' : '');
       btn.innerHTML = label + '<sup>' + (n ? String(n).padStart(2, '0') : 'soon') + '</sup>';
-      btn.addEventListener('click', () => { archiveFilter = key; renderGallery(); });
+      btn.addEventListener('click', () => {
+        if(archiveState.filter === key) return;
+        archiveState.filter = key; saveArchiveState();
+        if(key === 'all') fanReshuffle = true;   // re-entering All in the Fan deals a new arrangement
+        swapArchive();
+      });
       filters.appendChild(btn);
     });
-    body.appendChild(filters);
+    bar.appendChild(filters);
+    // View switcher.
+    const views = document.createElement('div');
+    views.className = 'archive-views';
+    views.setAttribute('role', 'group');
+    views.setAttribute('aria-label', 'Archive view');
+    ARCHIVE_VIEWS.forEach(([key, label, ready]) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'archive-view' + (archiveState.view === key ? ' active' : '');
+      btn.textContent = label;
+      btn.setAttribute('aria-pressed', String(archiveState.view === key));
+      if(!ready){ btn.disabled = true; btn.title = 'Coming next'; }
+      btn.addEventListener('click', () => {
+        if(archiveState.view === key) return;
+        archiveState.view = key; saveArchiveState();
+        if(key === 'fan') fanReshuffle = true;   // entering the Fan deals a new arrangement
+        swapArchive(true);
+      });
+      views.appendChild(btn);
+    });
+    bar.appendChild(views);
+    body.appendChild(bar);
 
-    const layout = document.createElement('div');
-    layout.className = 'archive';
+    const stage = document.createElement('div');
+    stage.className = 'archive-stage';
+    body.appendChild(stage);
+    if(archiveState.view === 'list') archiveTeardown = renderArchiveList(stage, entries);
+    else if(archiveState.view === 'fan') archiveTeardown = renderArchiveFan(stage, archiveState.filter === 'all' ? shuffledFanEntries(entries) : entries);
+    else if(archiveState.view === 'grid') archiveTeardown = renderArchiveGrid(stage, entries);
+  }
+
+  // Filter/view change: fade the current view out, redraw, fade back in —
+  // filter, view and focus all carry over.
+  // A view change also brings the current work into view (the fan centres
+  // it itself).
+  function swapArchive(viewChanged){
+    const redraw = () => {
+      renderGallery();
+      if(viewChanged && archiveState.view !== 'fan') restoreArchivePosition();
+    };
+    const stage = document.querySelector('#galleryBody .archive-stage');
+    if(!stage || reduceMotion){ redraw(); return; }
+    stage.classList.add('switching');
+    setTimeout(() => {
+      redraw();
+      const next = document.querySelector('#galleryBody .archive-stage');
+      if(next){ next.classList.add('switching'); void next.offsetWidth; next.classList.remove('switching'); }
+    }, 220);
+  }
+
+  /* ---- LIST VIEW: editorial titles with a floating, trailing preview ---- */
+  function renderArchiveList(stage, entries){
     const list = document.createElement('ol');
     list.className = 'archive-list';
+    stage.appendChild(list);
 
-    // Sticky preview: two stacked images so each swap can cross-fade.
-    const preview = document.createElement('div');
-    preview.className = 'archive-preview';
-    preview.innerHTML = '<div class="archive-frame"><img alt=""><img alt=""></div>' +
-      '<div class="archive-meta"><div><div class="archive-meta-title"></div><div class="archive-meta-cap"></div></div>' +
-      '<span class="archive-meta-cta">View →</span></div>';
-    const frameImgs = preview.querySelectorAll('.archive-frame img');
-    let front = 0, currentKey = null;
-    function showPreview(key, src, title, cap){
-      if(key === currentKey) return;
-      currentKey = key;
-      const next = frameImgs[1 - front], prev = frameImgs[front];
-      next.onload = () => { next.classList.add('show'); prev.classList.remove('show'); front = 1 - front; };
-      next.src = src;
-      if(next.complete && next.naturalWidth) next.onload();
-      preview.querySelector('.archive-meta-title').textContent = title;
-      preview.querySelector('.archive-meta-cap').textContent = cap;
-      list.querySelectorAll('.archive-row').forEach(r => r.classList.toggle('current', r.dataset.key === key));
-    }
-
-    const addRow = (key, idx, thumbSrc, title, sup, catLabel, cap, onOpen) => {
+    entries.forEach(entry => {
       const li = document.createElement('li');
-      li.className = 'archive-row';
-      li.dataset.key = key;
+      li.className = 'archive-row' + (entry.key === archiveState.focus ? ' recent' : '');
+      li.dataset.key = entry.key;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'archive-link';
       const thumb = document.createElement('img');
       thumb.className = 'archive-thumb';
-      thumb.src = thumbSrc; thumb.alt = ''; thumb.loading = 'lazy'; thumb.decoding = 'async';
-      const i = document.createElement('span'); i.className = 'archive-idx'; i.textContent = idx;
-      const t = document.createElement('span'); t.className = 'archive-title'; t.textContent = title;
-      if(sup){ const s = document.createElement('sup'); s.textContent = sup; t.appendChild(s); }
-      const c = document.createElement('span'); c.className = 'archive-cat'; c.textContent = catLabel;
-      btn.appendChild(thumb); btn.appendChild(i); btn.appendChild(t); btn.appendChild(c);
-      const hover = () => showPreview(key, thumbSrc, title, cap);
-      btn.addEventListener('mouseenter', hover);
-      btn.addEventListener('focus', hover);
-      btn.addEventListener('click', onOpen);
+      thumb.src = entry.thumb; thumb.alt = ''; thumb.loading = 'lazy'; thumb.decoding = 'async';
+      const i = document.createElement('span'); i.className = 'archive-idx'; i.textContent = entry.idx;
+      const t = document.createElement('span'); t.className = 'archive-title'; t.textContent = entry.title;
+      const side = document.createElement('span'); side.className = 'archive-side';
+      side.innerHTML = '<span class="archive-cat"></span><span class="archive-year"></span>';
+      side.firstChild.textContent = entry.cat;
+      side.lastChild.textContent = entry.year;
+      btn.append(thumb, i, t, side);
+      btn.addEventListener('mouseenter', () => preview.enter(entry, li));
+      btn.addEventListener('focus', () => preview.focusRow(entry, li));
+      btn.addEventListener('blur', () => preview.leave());
+      btn.addEventListener('click', () => { setArchiveFocus(entry.key); preview.leave(); entry.open(); });
       li.appendChild(btn);
       list.appendChild(li);
-      return hover;
-    };
-
-    const items = archiveFilter === 'all' ? all : all.filter(it => it.medium === archiveFilter);
-    let first = null;
-    items.forEach((item, n) => {
-      const inCat = WORK_DATA.filter(it => it.medium === item.medium);
-      const year = itemYear(item);
-      const h = addRow('w' + WORK_DATA.indexOf(item), String(n + 1).padStart(2, '0'), item.thumb || item.full,
-        item.title, year !== 'Unknown' ? year : '', CATEGORY_LABELS[item.medium] || item.medium, item.caption,
-        () => openFromGallery(item.medium, inCat.indexOf(item)));
-      if(!first) first = h;
     });
-    if(!items.length){
+    if(!entries.length){
       const empty = document.createElement('li');
       empty.className = 'empty-state archive-empty';
       empty.textContent = 'New work landing here soon.';
       list.appendChild(empty);
     }
-    // About Me closes the list on the "All" view.
-    if(archiveFilter === 'all'){
-      const portrait = document.querySelector('#screen-about .about-portrait img');
-      const h = addRow('about', '—', portrait ? portrait.getAttribute('src') : '', 'About Me', '', 'Profile',
-        '2D/3D Artist, Melbourne VIC', openAboutFromGallery);
-      if(!first) first = h;
+
+    // The floating preview. It eases toward a point beside the pointer
+    // (about 12% of the way per frame at 60fps), tilts slightly with its
+    // own movement, and flips to the pointer's left near the screen edge.
+    const float = document.createElement('div');
+    float.className = 'archive-float';
+    float.setAttribute('aria-hidden', 'true');
+    float.innerHTML = '<div class="archive-float-frame"><img alt=""><img alt=""></div>' +
+      '<div class="archive-float-cap"><span></span><span></span></div>';
+    stage.appendChild(float);
+    const imgs = float.querySelectorAll('img');
+    const capL = float.querySelector('.archive-float-cap span:first-child');
+    const capR = float.querySelector('.archive-float-cap span:last-child');
+    const canHover = window.matchMedia('(hover:hover) and (min-width:901px)').matches;
+
+    const P = { x: 0, y: 0, tx: 0, ty: 0, vx: 0, rot: 0, s: 0.94, ts: 0.94, mx: 0, my: 0,
+                visible: false, raf: 0, last: 0, front: 0, key: null, placed: false, hideTimer: 0, row: null, fw: 0, fh: 0 };
+    // Frame size from the artwork's own aspect ratio, so landscape stays
+    // landscape, portrait stays portrait and nothing is cropped. Every
+    // preview gets about the same on-screen area as the old fixed 300×375
+    // frame, then is capped to fit comfortably on screen (portraits come
+    // out near the old size; landscapes wider and shorter).
+    function fitFloat(ratio){
+      if(!(ratio > 0)) return;
+      const area = 300 * 375;
+      const maxW = Math.min(Math.max(220, window.innerWidth * 0.3), 420);
+      const maxH = Math.min(Math.max(200, window.innerHeight * 0.42), 380);
+      let w = Math.sqrt(area * ratio), h = w / ratio;
+      if(w > maxW){ w = maxW; h = w / ratio; }
+      if(h > maxH){ h = maxH; w = h * ratio; }
+      w = Math.round(w); h = Math.round(h);
+      if(w === P.fw && h === P.fh) return;
+      // Hidden: snap to size, so it appears at the right shape instead of
+      // morphing in from the previous one. Visible: the CSS transition eases it.
+      const snap = !float.classList.contains('show');
+      if(snap) float.style.transition = 'none';
+      float.style.width = w + 'px';
+      float.style.height = h + 'px';
+      if(snap){ void float.offsetWidth; float.style.transition = ''; }
+      P.fw = w; P.fh = h;
+    }
+    // The size the frame is heading to (not the mid-transition or scaled box),
+    // so placement beside the title is right from the first frame.
+    function size(){
+      if(P.fw) return { w: P.fw, h: P.fh };
+      const r = float.getBoundingClientRect(); return { w: r.width || 260, h: r.height || 325 };
+    }
+    // Target: centred on the pointer sideways, and just above the hovered
+    // row (or below it when there's no room above) so the active title is
+    // never covered — the dimmed neighbouring rows are what it overlaps.
+    function aim(){
+      const { w, h } = size();
+      const gap = 14, topLimit = 78, capH = 30;
+      let x = P.mx - w * 0.5;
+      x = Math.max(16, Math.min(window.innerWidth - w - 16, x));
+      let y = P.my - h * 0.5;
+      if(P.row){
+        const r = P.row.getBoundingClientRect();
+        const above = r.top - gap - h;
+        const below = r.bottom + gap;
+        y = above >= topLimit ? above : (below + h + capH <= window.innerHeight ? below : Math.max(topLimit, above));
+      }
+      P.tx = x; P.ty = y;
+    }
+    function tick(now){
+      const dt = P.last ? Math.min((now - P.last) / 1000, 0.05) : 1 / 60;
+      P.last = now;
+      const k = reduceMotion ? 1 : 1 - Math.pow(1 - 0.12, dt * 60);
+      const px = P.x;
+      P.x += (P.tx - P.x) * k;
+      P.y += (P.ty - P.y) * k;
+      P.s += (P.ts - P.s) * (reduceMotion ? 1 : 1 - Math.pow(1 - 0.15, dt * 60));
+      const vx = (P.x - px) / Math.max(dt, 1e-3);
+      P.rot += ((reduceMotion ? 0 : Math.max(-3, Math.min(3, vx * 0.006))) - P.rot) * 0.15;
+      float.style.transform = 'translate3d(' + P.x.toFixed(1) + 'px,' + P.y.toFixed(1) + 'px,0) rotate(' + P.rot.toFixed(2) + 'deg) scale(' + P.s.toFixed(3) + ')';
+      const settled = Math.abs(P.tx - P.x) < 0.3 && Math.abs(P.ty - P.y) < 0.3 && Math.abs(P.rot) < 0.02 && Math.abs(P.ts - P.s) < 0.002;
+      if(!settled) P.raf = requestAnimationFrame(tick);
+      else { P.raf = 0; P.last = 0; }
+    }
+    function run(){ if(!P.raf){ P.last = 0; P.raf = requestAnimationFrame(tick); } }
+    function setImage(entry){
+      if(entry.key === P.key) return;
+      P.key = entry.key;
+      const next = imgs[1 - P.front], prev = imgs[P.front];
+      next.onload = () => {
+        fitFloat(next.naturalWidth / next.naturalHeight);
+        if(P.visible){ aim(); run(); }   // re-place for the new size
+        next.classList.add('show'); prev.classList.remove('show'); P.front = 1 - P.front;
+      };
+      next.src = entry.thumb;
+      if(next.complete && next.naturalWidth) next.onload();
+      capL.textContent = entry.idx;
+      capR.textContent = entry.cat + (entry.year ? ' · ' + entry.year : '');
+    }
+    function setCurrent(li){
+      list.querySelectorAll('.archive-row.current').forEach(r => { if(r !== li) r.classList.remove('current'); });
+      if(li) li.classList.add('current');
+      P.row = li;
+      list.classList.toggle('hovering', !!li);
+    }
+    function show(){
+      clearTimeout(P.hideTimer);
+      if(!P.visible){
+        // Appear right beside the title, not flying in from the last spot.
+        if(!P.placed || !float.classList.contains('show')){ P.x = P.tx; P.y = P.ty; P.rot = 0; P.s = 0.94; }
+        P.placed = true;
+      }
+      P.visible = true; P.ts = 1;
+      float.classList.add('show');
+      run();
+    }
+    const preview = {
+      enter(entry, li){
+        setCurrent(li);
+        if(!canHover) return;
+        setImage(entry);
+        aim();
+        show();
+      },
+      focusRow(entry, li){
+        setCurrent(li);
+        setArchiveFocus(entry.key);
+        if(!canHover) return;
+        const r = li.getBoundingClientRect();
+        P.mx = Math.min(window.innerWidth * 0.62, r.left + r.width * 0.55);
+        P.my = r.top + r.height * 0.5;
+        setImage(entry);
+        aim();
+        show();
+      },
+      leave(){
+        setCurrent(null);
+        P.visible = false; P.ts = 0.94;
+        float.classList.remove('show');
+        run();
+      },
+    };
+    // The browsing position follows the row under a *moving* pointer only —
+    // a row that merely scrolls under a resting cursor (e.g. after a view
+    // switch) doesn't take over.
+    function onMove(e){
+      P.mx = e.clientX; P.my = e.clientY;
+      if(P.row && P.row.dataset.key !== archiveState.focus) setArchiveFocus(P.row.dataset.key);
+      if(P.visible){ aim(); run(); }
+    }
+    function onLeave(){ preview.leave(); }
+    function onScroll(){ if(P.visible){ aim(); run(); } }   // stay attached to the hovered row while the page scrolls
+    list.addEventListener('mousemove', onMove);
+    list.addEventListener('mouseleave', onLeave);
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    return function teardown(){
+      cancelAnimationFrame(P.raf); P.raf = 0;
+      clearTimeout(P.hideTimer);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }
+
+  /* ---- FAN VIEW: overlapping cards on a 3D arc ----
+     `pos` is the (fractional) index at the centre of the fan. It springs
+     toward `target`; every card's transform is derived from its distance
+     to `pos`, so browsing, dragging and the opening "deal" are all one
+     motion. The loop only runs while something is still moving. */
+  let archiveKeyHandler = null;   // arrow keys on the Archive screen (set by the fan)
+  function renderArchiveFan(stage, entries){
+    if(!entries.length){
+      const empty = document.createElement('p');
+      empty.className = 'empty-state archive-empty';
+      empty.textContent = 'New work landing here soon.';
+      stage.appendChild(empty);
+      return null;
+    }
+    const n = entries.length;
+    const fan = document.createElement('div');
+    fan.className = 'archive-fan';
+    fan.setAttribute('role', 'region');
+    fan.setAttribute('aria-label', 'Project fan — use the arrow keys to browse');
+    const deck = document.createElement('div');
+    deck.className = 'archive-fan-deck';
+    fan.appendChild(deck);
+
+    const cards = entries.map((entry, i) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'archive-card';
+      card.dataset.key = entry.key;
+      card.setAttribute('aria-label', entry.title + (entry.year ? ', ' + entry.year : ''));
+      card.innerHTML = '<span class="archive-card-face"><img alt="" decoding="async"><span class="archive-card-shade"></span></span><span class="archive-card-idx"></span>';
+      card.querySelector('.archive-card-idx').textContent = entry.idx;
+      const c = { el: card, img: card.querySelector('img'), shade: card.querySelector('.archive-card-shade'), entry, lift: 0, loaded: false, shown: true, ratio: 0.8, w: 0, h: 0 };
+      c.img.addEventListener('load', () => {
+        if(!c.img.naturalWidth) return;
+        c.ratio = c.img.naturalWidth / c.img.naturalHeight;
+        fitCard(c); xCache.clear(); run();
+      });
+      card.addEventListener('mouseenter', () => { if(!drag.active){ F.hover = i; run(); } });
+      card.addEventListener('mouseleave', () => { if(F.hover === i){ F.hover = -1; run(); } });
+      card.addEventListener('click', (e) => {
+        if(drag.suppress){ e.preventDefault(); return; }
+        if(i === Math.round(F.target)){ setArchiveFocus(entry.key); entry.open(); }
+        else setTarget(i);
+      });
+      deck.appendChild(card);
+      return c;
+    });
+
+    // Caption + controls under the fan.
+    const foot = document.createElement('div');
+    foot.className = 'archive-fan-foot';
+    foot.innerHTML =
+      '<div class="archive-fan-cap"><div class="archive-fan-title"></div><div class="archive-fan-meta"></div></div>' +
+      '<div class="archive-fan-nav"><button type="button" class="archive-fan-btn" aria-label="Previous project">&#8249;</button>' +
+      '<span class="archive-fan-count"></span>' +
+      '<button type="button" class="archive-fan-btn" aria-label="Next project">&#8250;</button></div>' +
+      '<button type="button" class="archive-fan-open">View project &#8594;</button>';
+    const hint = document.createElement('div');
+    hint.className = 'archive-fan-hint';
+    hint.textContent = 'Drag · scroll · arrow keys';
+    stage.append(fan, foot, hint);
+    const capTitle = foot.querySelector('.archive-fan-title');
+    const capMeta = foot.querySelector('.archive-fan-meta');
+    const count = foot.querySelector('.archive-fan-count');
+    const [prevBtn, nextBtn] = foot.querySelectorAll('.archive-fan-btn');
+    prevBtn.addEventListener('click', () => setTarget(Math.round(F.target) - 1));
+    nextBtn.addEventListener('click', () => setTarget(Math.round(F.target) + 1));
+    foot.querySelector('.archive-fan-open').addEventListener('click', () => {
+      const e = entries[Math.round(F.target)];
+      setArchiveFocus(e.key); e.open();
+    });
+
+    const startAt = Math.max(0, entries.findIndex(e => e.key === archiveState.focus));
+    const F = {
+      pos: startAt, vel: 0, target: startAt, hover: -1, centre: -1,
+      deal: reduceMotion ? 1 : 0,             // 0 = stacked, 1 = fanned out (opening "deal")
+      tiltX: 0, tiltY: 0, ttx: 0, tty: 0,
+      raf: 0, last: 0,
+    };
+    const drag = { active: false, id: null, x0: 0, pos0: 0, moved: false, suppress: false, lastX: 0, lastT: 0, v: 0 };
+    const clampI = (i) => Math.max(0, Math.min(n - 1, i));
+
+    function setTarget(i){
+      F.target = clampI(i);
+      if(reduceMotion){ F.pos = F.target; F.vel = 0; }
+      run();
+    }
+    function updateCaption(){
+      const ci = clampI(Math.round(F.target));
+      if(ci === F.centre) return;
+      F.centre = ci;
+      const e = entries[ci];
+      capTitle.textContent = e.title;
+      capMeta.textContent = e.idx + '  ·  ' + e.cat + (e.year ? '  ·  ' + e.year : '');
+      count.textContent = String(ci + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
+      prevBtn.disabled = ci === 0;
+      nextBtn.disabled = ci === n - 1;
+      cards.forEach((c, i) => {
+        c.el.classList.toggle('centre', i === ci);
+        c.el.tabIndex = i === ci ? 0 : -1;
+      });
+      setArchiveFocus(e.key);
     }
 
-    layout.appendChild(list);
-    layout.appendChild(preview);
-    body.appendChild(layout);
-    if(first) first();
+    // ---- Card sizes from each artwork's own aspect ratio ----
+    // baseW is the old fixed card width (CSS clamp(210px, 19vw, 270px)).
+    // Every card gets about the old card's area (baseW × 1.25·baseW), capped
+    // at the old card height and 1.45× its width, so the fan keeps the same
+    // overall size: portraits come out near the old cards, landscapes wider
+    // and shorter, squares in between.
+    let baseW = 250;
+    function measureBase(){ baseW = Math.max(210, Math.min(270, window.innerWidth * 0.19)); }
+    function fitCard(c){
+      const r = c.ratio, area = baseW * baseW * 1.25;
+      const maxW = baseW * 1.45, maxH = baseW * 1.25;
+      let w = Math.sqrt(area * r), h = w / r;
+      if(w > maxW){ w = maxW; h = w / r; }
+      if(h > maxH){ h = maxH; w = h * r; }
+      w = Math.round(w); h = Math.round(h);
+      if(w === c.w && h === c.h) return;
+      c.w = w; c.h = h;
+      c.el.style.width = w + 'px';
+      c.el.style.height = h + 'px';
+    }
+    function fitAll(){ measureBase(); cards.forEach(fitCard); xCache.clear(); }
+
+    // ---- Spread for mixed widths ----
+    // The old spread showed 42% of the first neighbour's width beside the
+    // centre card and 26% (42% × 0.62) of each card further out. With equal
+    // cards that came from one fixed spacing; now each card's offset is
+    // chained from its inner neighbour's edge, so every card still shows
+    // that share of its *own* width, whatever its shape. chainX(c) is the
+    // resting x of every card when card c is centred (cached; sizes only
+    // change when an image loads or the window resizes).
+    const xCache = new Map();
+    function chainX(c){
+      let X = xCache.get(c);
+      if(X) return X;
+      X = new Array(n).fill(0);
+      const minStep = baseW * 0.42 * 0.62 * 0.5;   // keeps the spread moving outward
+      for(const dir of [1, -1]){
+        for(let j = c + dir; j >= 0 && j < n; j += dir){
+          const prev = cards[j - dir], cur = cards[j];
+          const strip = Math.abs(j - c) === 1 ? 0.42 : 0.42 * 0.62;
+          const step = Math.max(prev.w / 2 + (strip - 0.5) * cur.w, minStep);
+          X[j] = X[j - dir] + dir * step;
+        }
+      }
+      xCache.set(c, X);
+      return X;
+    }
+
+    function layout(){
+      // F.pos is fractional (and can overshoot the ends while dragging):
+      // blend the resting layouts of the two nearest centred cards.
+      const a = n > 1 ? Math.max(0, Math.min(n - 2, Math.floor(F.pos))) : 0;
+      const t = F.pos - a;
+      const XA = chainX(a), XB = n > 1 ? chainX(a + 1) : XA;
+      cards.forEach((c, i) => {
+        const d = i - F.pos;
+        const ad = Math.abs(d);
+        const visible = ad < 6.5;
+        if(visible !== c.shown){ c.el.style.visibility = visible ? '' : 'hidden'; c.shown = visible; }
+        if(!visible) return;
+        if(!c.loaded && ad < 7){ c.img.src = c.entry.thumb; c.loaded = true; }
+        let x = (XA[i] + (XB[i] - XA[i]) * t) * F.deal;
+        // Neighbours of a hovered card ease apart a little.
+        if(F.hover >= 0 && i !== F.hover){
+          const dh = i - F.hover;
+          x += Math.sign(dh) * baseW * 0.09 * Math.max(0, 1 - (Math.abs(dh) - 1) / 3);
+        }
+        const k = F.deal;
+        const rz = Math.max(-34, Math.min(34, d * 5.5)) * k * (1 - c.lift * 0.6);
+        const ry = Math.max(-30, Math.min(30, -d * 7)) * k * (1 - c.lift * 0.5);
+        const y = Math.min(ad * ad * 9, 160) * k - c.lift * 26;
+        const z = -Math.min(ad, 6) * 95 * k + c.lift * 70;
+        c.el.style.transform = 'translate3d(calc(-50% + ' + x.toFixed(1) + 'px), calc(-50% + ' + y.toFixed(1) + 'px), ' + z.toFixed(1) + 'px) rotateY(' + ry.toFixed(2) + 'deg) rotateZ(' + rz.toFixed(2) + 'deg)';
+        c.el.style.zIndex = String(1000 - Math.round(ad * 10) + Math.round(c.lift * 40));
+        c.el.style.opacity = String(ad < 4.5 ? 1 : Math.max(0, 1 - (ad - 4.5) / 2));
+        c.shade.style.opacity = String(Math.min(0.62, ad * 0.15) * (1 - c.lift * 0.8));
+      });
+      deck.style.transform = 'rotateX(' + F.tiltY.toFixed(2) + 'deg) rotateY(' + F.tiltX.toFixed(2) + 'deg)';
+    }
+
+    function tick(now){
+      const dt = F.last ? Math.min((now - F.last) / 1000, 0.05) : 1 / 60;
+      F.last = now;
+      let moving = false;
+      if(!drag.active){
+        // Spring toward the target: slightly under-damped for a soft settle.
+        const a = (F.target - F.pos) * 95 - F.vel * 17;
+        F.vel += a * dt;
+        F.pos += F.vel * dt;
+        if(Math.abs(F.target - F.pos) < 0.0008 && Math.abs(F.vel) < 0.002){ F.pos = F.target; F.vel = 0; }
+        else moving = true;
+      } else moving = true;
+      if(F.deal < 1){ F.deal = Math.min(1, F.deal + dt / 0.9); moving = true; }
+      const ease = 1 - Math.pow(1 - 0.14, dt * 60);
+      cards.forEach((c, i) => {
+        const goal = (i === F.hover && !drag.active) ? 1 : 0;
+        if(Math.abs(goal - c.lift) > 0.002){ c.lift += (goal - c.lift) * ease; moving = true; } else c.lift = goal;
+      });
+      F.tiltX += (F.ttx - F.tiltX) * ease;
+      F.tiltY += (F.tty - F.tiltY) * ease;
+      if(Math.abs(F.ttx - F.tiltX) > 0.01 || Math.abs(F.tty - F.tiltY) > 0.01) moving = true;
+      layout();
+      updateCaption();
+      if(moving) F.raf = requestAnimationFrame(tick);
+      else { F.raf = 0; F.last = 0; }
+    }
+    function run(){ if(!F.raf){ F.last = 0; F.raf = requestAnimationFrame(tick); } }
+
+    // Gentle tilt of the whole fan toward the pointer.
+    fan.addEventListener('mousemove', (e) => {
+      if(reduceMotion) return;
+      const r = fan.getBoundingClientRect();
+      F.ttx = ((e.clientX - r.left) / r.width - 0.5) * 6;
+      F.tty = -((e.clientY - r.top) / r.height - 0.5) * 4;
+      run();
+    });
+    fan.addEventListener('mouseleave', () => { F.ttx = 0; F.tty = 0; F.hover = -1; run(); });
+
+    // Wheel / trackpad: one card per notch. At either end the page is
+    // allowed to scroll normally instead of trapping the wheel.
+    let wheelAcc = 0, wheelLock = 0;
+    fan.addEventListener('wheel', (e) => {
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      const dir = Math.sign(delta);
+      const ci = Math.round(F.target);
+      if(!dir || (dir < 0 && ci === 0) || (dir > 0 && ci === n - 1)) return;
+      e.preventDefault();
+      const now = performance.now();
+      wheelAcc += delta;
+      if(now < wheelLock || Math.abs(wheelAcc) < 40) return;
+      wheelAcc = 0; wheelLock = now + 150;
+      setTarget(ci + dir);
+    }, { passive: false });
+
+    // Drag to browse; a drag never counts as a click.
+    fan.addEventListener('pointerdown', (e) => {
+      if(e.button !== 0) return;
+      drag.active = false; drag.id = e.pointerId; drag.x0 = e.clientX; drag.pos0 = F.pos;
+      drag.moved = false; drag.suppress = false; drag.lastX = e.clientX; drag.lastT = performance.now(); drag.v = 0;
+    });
+    fan.addEventListener('pointermove', (e) => {
+      if(drag.id !== e.pointerId) return;
+      const dx = e.clientX - drag.x0;
+      if(!drag.moved){
+        if(Math.abs(dx) < 6) return;
+        drag.moved = true; drag.active = true; F.hover = -1;
+        try { fan.setPointerCapture(e.pointerId); } catch(err){}
+        fan.classList.add('dragging');
+      }
+      const spacing = baseW * 0.42;
+      const p = drag.pos0 - dx / spacing;
+      F.pos = p < 0 ? p * 0.35 : (p > n - 1 ? n - 1 + (p - n + 1) * 0.35 : p);   // rubber-band past the ends
+      F.target = F.pos;
+      const now = performance.now();
+      const dtp = Math.max(1, now - drag.lastT);
+      drag.v = drag.v * 0.6 + (-(e.clientX - drag.lastX) / spacing / dtp * 1000) * 0.4;
+      drag.lastX = e.clientX; drag.lastT = now;
+      run();
+    });
+    function endDrag(e){
+      if(drag.id !== e.pointerId) return;
+      drag.id = null;
+      if(!drag.moved) return;
+      drag.active = false;
+      drag.suppress = true;
+      setTimeout(() => { drag.suppress = false; }, 0);
+      fan.classList.remove('dragging');
+      F.vel = drag.v;
+      setTarget(Math.round(F.pos + drag.v * 0.18));
+    }
+    fan.addEventListener('pointerup', endDrag);
+    fan.addEventListener('pointercancel', endDrag);
+
+    archiveKeyHandler = (dir) => setTarget(Math.round(F.target) + dir);
+
+    function onResize(){ fitAll(); layout(); }
+    window.addEventListener('resize', onResize);
+    fitAll();
+    updateCaption();
+    layout();
+    run();
+
+    return function teardown(){
+      cancelAnimationFrame(F.raf); F.raf = 0;
+      window.removeEventListener('resize', onResize);
+      archiveKeyHandler = null;
+    };
+  }
+
+  /* ---- 2 COL VIEW: large artwork tiles, captions underneath ---- */
+  function renderArchiveGrid(stage, entries){
+    if(!entries.length){
+      const empty = document.createElement('p');
+      empty.className = 'empty-state archive-empty';
+      empty.textContent = 'New work landing here soon.';
+      stage.appendChild(empty);
+      return null;
+    }
+    const grid = document.createElement('div');
+    grid.className = 'archive-grid';
+    stage.appendChild(grid);
+    const tiles = entries.map(entry => {
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'archive-tile' + (entry.key === archiveState.focus ? ' recent' : '');
+      tile.dataset.key = entry.key;
+      tile.innerHTML = '<span class="archive-tile-frame"><img alt="" loading="lazy" decoding="async"></span>' +
+        '<span class="archive-tile-cap"><span class="archive-tile-idx"></span><span class="archive-tile-title"></span><span class="archive-tile-meta"></span></span>';
+      const img = tile.querySelector('img');
+      img.addEventListener('load', () => img.classList.add('loaded'), { once: true });
+      img.src = entry.thumb;
+      if(img.complete && img.naturalWidth) img.classList.add('loaded');
+      tile.querySelector('.archive-tile-idx').textContent = entry.idx;
+      tile.querySelector('.archive-tile-title').textContent = entry.title;
+      tile.querySelector('.archive-tile-meta').textContent = entry.cat + (entry.year ? ' · ' + entry.year : '');
+      tile.addEventListener('mousemove', () => { if(archiveState.focus !== entry.key) setArchiveFocus(entry.key); });
+      tile.addEventListener('focus', () => setArchiveFocus(entry.key));
+      tile.addEventListener('click', () => { setArchiveFocus(entry.key); entry.open(); });
+      grid.appendChild(tile);
+      return tile;
+    });
+
+    // ---- Masonry ----
+    // 1) Read every artwork's size from its thumbnail (fallback 4:5) and
+    //    give each frame that aspect ratio — so nothing is cropped and the
+    //    layout is built at the final shape instead of jumping as images load.
+    // 2) Place tiles newest-first, each into the shorter column, using the
+    //    tile's measured height (caption included). For the last six tiles
+    //    every column split (64) is tried and the one leaving the most even
+    //    bottoms wins, so the gallery ends without a big gap.
+    // DOM order stays the original order (keyboard / screen readers).
+    const colOf = new Array(tiles.length).fill(0);
+    let laidOut = false, destroyed = false, raf = 0, lastW = 0;
+    grid.classList.add('pending');
+    const narrow = window.matchMedia('(max-width:640px)');
+
+    function layoutMasonry(){
+      raf = 0;
+      if(destroyed) return;
+      if(narrow.matches){
+        // Single column: the plain CSS grid, in the original order.
+        grid.classList.remove('masonry');
+        grid.style.height = '';
+        tiles.forEach(t => { t.style.width = ''; t.style.transform = ''; t.style.left = ''; t.style.top = ''; });
+        lastW = 0;
+        return;
+      }
+      const W = grid.clientWidth;
+      if(!W) return;
+      lastW = W;
+      const vw = window.innerWidth;
+      const colGap = Math.max(24, Math.min(44, vw * 0.03));    // same as the old grid's gaps
+      const rowGap = Math.max(40, Math.min(72, vw * 0.05));
+      const colW = (W - colGap) / 2;
+      grid.classList.add('masonry');
+      tiles.forEach(t => { t.style.width = colW + 'px'; });
+      const hs = tiles.map(t => t.offsetHeight);
+      // Greedy: shorter column (left on a tie).
+      const bottoms = [0, 0];
+      const tail = Math.min(6, tiles.length);
+      const head = tiles.length - tail;
+      for(let i = 0; i < head; i++){
+        const c = bottoms[1] < bottoms[0] ? 1 : 0;
+        colOf[i] = c; bottoms[c] += hs[i] + rowGap;
+      }
+      // Last few: best of every split.
+      // Ties (to the pixel) go to the split that departs least from the
+      // plain shorter-column rule, so the reading order stays natural.
+      let best = null;
+      for(let m = 0; m < (1 << tail); m++){
+        const b = bottoms.slice();
+        let dev = 0;
+        for(let k = 0; k < tail; k++){
+          const c = (m >> k) & 1;
+          if(c !== (b[1] < b[0] ? 1 : 0)) dev++;
+          b[c] += hs[head + k] + rowGap;
+        }
+        const diff = Math.round(Math.abs(b[0] - b[1]));
+        if(!best || diff < best.diff || (diff === best.diff && dev < best.dev)) best = { m, diff, dev };
+      }
+      for(let k = 0; k < tail; k++) colOf[head + k] = (best.m >> k) & 1;
+      // Place.
+      const y = [0, 0];
+      tiles.forEach((t, i) => {
+        const c = colOf[i];
+        t.style.left = (c * (colW + colGap)) + 'px';
+        t.style.top = y[c] + 'px';
+        y[c] += hs[i] + rowGap;
+      });
+      grid.style.height = Math.max(0, Math.max(y[0], y[1]) - rowGap) + 'px';
+    }
+    function scheduleLayout(){ if(!raf) raf = requestAnimationFrame(layoutMasonry); }
+
+    const probe = src => new Promise(res => {
+      const im = new Image();
+      const t = setTimeout(() => res(0), 4000);
+      im.onload = () => { clearTimeout(t); res(im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : 0); };
+      im.onerror = () => { clearTimeout(t); res(0); };
+      im.src = src;
+    });
+    Promise.all(entries.map(e => probe(e.thumb))).then(ratios => {
+      if(destroyed) return;
+      tiles.forEach((t, i) => {
+        const r = ratios[i] || 0.8;
+        t.querySelector('.archive-tile-frame').style.aspectRatio = String(r);
+      });
+      layoutMasonry();
+      laidOut = true;
+      grid.classList.remove('pending');
+      startReveal();
+      if(grid.dataset.restore){ delete grid.dataset.restore; restoreArchivePosition(); }
+    });
+    // Column width changes (window resize) and late font loads change the
+    // tile heights: lay out again.
+    const ro = ('ResizeObserver' in window) ? new ResizeObserver(() => { if(laidOut && grid.clientWidth !== lastW) scheduleLayout(); }) : null;
+    if(ro) ro.observe(grid);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if(laidOut) scheduleLayout(); });
+    const onNarrow = () => { if(laidOut) scheduleLayout(); };
+    narrow.addEventListener('change', onNarrow);
+
+    // Tiles rise in as they scroll into view; side-by-side tiles are offset
+    // by their column.
+    let io = null;
+    function startReveal(){
+      if(reduceMotion || !('IntersectionObserver' in window)){
+        tiles.forEach(t => t.classList.add('in'));
+        return;
+      }
+      io = new IntersectionObserver((list) => {
+        list.forEach(e => {
+          if(!e.isIntersecting) return;
+          const i = tiles.indexOf(e.target);
+          e.target.style.transitionDelay = (narrow.matches ? 0 : colOf[i]) * 0.08 + 's';
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+      tiles.forEach(t => io.observe(t));
+    }
+    return function teardown(){
+      destroyed = true;
+      if(raf) cancelAnimationFrame(raf);
+      if(io) io.disconnect();
+      if(ro) ro.disconnect();
+      narrow.removeEventListener('change', onNarrow);
+    };
+  }
+
+  // Coming back to the Archive from a project page (or About): scroll the
+  // work the visitor was on back into view, so browsing picks up where it left off.
+  function restoreArchivePosition(){
+    const key = archiveState.focus;
+    if(!key) return;
+    const row = document.querySelector('#galleryBody [data-key="' + key + '"]');
+    if(!row) return;
+    // 2 Col still measuring its images: it calls this again once laid out.
+    const pendingGrid = row.closest('.archive-grid.pending');
+    if(pendingGrid){ pendingGrid.dataset.restore = '1'; return; }
+    const r = row.getBoundingClientRect();
+    window.scrollTo(0, Math.max(0, window.scrollY + r.top - window.innerHeight * 0.4));
+    document.querySelectorAll('#galleryBody .recent').forEach(el => el.classList.remove('recent'));
+    row.classList.add('recent');
   }
 
   function showGallery(){
+    // Arriving at the Archive deals a new Fan arrangement; coming back from
+    // a project page or About Me (browser Back) keeps the one they were browsing.
+    const from = document.querySelector('.screen.active');
+    if(!from || (from.id !== 'screen-detail' && from.id !== 'screen-about')) fanReshuffle = true;
     renderGallery();
     showScreen('gallery');
     WireframeSystem.setMode('home');
@@ -1445,11 +2321,6 @@
     state.returnScreen = 'gallery';
     renderDetail();
     showScreen('detail');
-  }
-
-  function openAboutFromGallery(){
-    goAbout();
-    state.returnScreen = 'gallery';
   }
 
   /* =========================================================
@@ -4993,6 +5864,9 @@
       else if(active === 'category') click('categoryBack');
       else if(active === 'gallery') click('galleryBack');
       else if(active === 'about') click('aboutBack');
+    } else if(active === 'gallery' && archiveKeyHandler && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')){
+      archiveKeyHandler(e.key === 'ArrowLeft' ? -1 : 1);
+      e.preventDefault();
     } else if(active === 'detail' && e.key === 'ArrowLeft'){
       click('detailPrev');
     } else if(active === 'detail' && e.key === 'ArrowRight'){
