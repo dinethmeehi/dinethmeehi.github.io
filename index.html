@@ -395,22 +395,25 @@
     color:var(--muted); opacity:0.6; margin:16px 0 8px;
   }
 
-  /* ---------- CATEGORY PANELS (Step 05 — editorial vertical panels,
-     replacing plain pill chips for the sub-category row only) ---------- */
+  /* ---------- CATEGORY PANELS (sub-category row) ----------
+     Hover: a small lift, brighter border + soft glow, one thin scan line and
+     a nudge of the corner square. Selected: accent border, filled square and
+     a hatched corner, while the other panels sit back a little. Panels are
+     updated in place on a click (never rebuilt), so every state eases. */
   .cat-panels{ display:flex; flex-wrap:wrap; gap:16px; margin:0 0 28px; }
   .cat-panel{
     position:relative;
     width:184px; height:112px;
     display:flex; flex-direction:column; justify-content:space-between;
     padding:16px 14px;
-    background:
-      linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0) 55%),
-      var(--card);
+    background-color:var(--card);
+    background-image:linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0) 55%);
     border:1px solid var(--line);
     cursor:pointer;
     overflow:hidden;
     text-align:left;
-    transition:border-color 0.3s ease, transform 0.3s ease, background 0.3s ease;
+    outline:none;
+    transition:border-color 0.35s ease, transform 0.45s cubic-bezier(.2,.7,.2,1), background-color 0.35s ease, box-shadow 0.45s ease;
   }
   .cat-panel::after{
     content:'';
@@ -420,32 +423,62 @@
     mix-blend-mode:overlay;
     pointer-events:none;
   }
-  .cat-panel:hover{ transform:translateY(-4px); border-color:var(--muted); }
+  /* Scan line: a 1px line at the foot of a full-height strip that passes once. */
+  .cat-panel::before{
+    content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transform:translateY(-100%);
+    background:linear-gradient(90deg, transparent, rgba(242,240,234,0.55) 30%, rgba(242,240,234,0.55) 70%, transparent) bottom / 100% 1px no-repeat;
+  }
+  @keyframes catScan{
+    0%{ transform:translateY(-100%); opacity:0; }
+    20%, 75%{ opacity:0.7; }
+    100%{ transform:translateY(0); opacity:0; }
+  }
+  .cat-panel-hatch{
+    position:absolute; top:0; right:0; width:30px; height:30px; pointer-events:none;
+    background:repeating-linear-gradient(135deg, var(--accent) 0 1px, transparent 1px 5px);
+    clip-path:polygon(0 0, 100% 0, 100% 100%);
+    opacity:0; transform:translate(8px, -8px); transition:opacity 0.4s ease, transform 0.5s cubic-bezier(.2,.7,.2,1);
+  }
   .cat-panel.active{
     border-color:var(--accent);
-    background:
-      linear-gradient(160deg, rgba(201,191,160,0.14), rgba(255,255,255,0) 55%),
-      var(--card);
+    background-color:rgba(201,191,160,0.1);
+    box-shadow:0 0 22px rgba(201,191,160,0.09);
   }
+  .cat-panel.active .cat-panel-hatch{ opacity:0.55; transform:none; }
   .cat-panel-index{
     font-family:'Retron2000', sans-serif;
     font-size:10px; letter-spacing:0.12em;
-    color:var(--muted); opacity:0.75;
+    color:var(--muted); opacity:0.75; transition:opacity 0.35s ease;
   }
   .cat-panel-label{
     font-family:'Retron2000', sans-serif;
     font-size:13px; letter-spacing:0.09em; text-transform:uppercase;
-    color:var(--ink); line-height:1.35;
+    color:rgba(242,240,234,0.74); line-height:1.35;
     align-self:flex-start;
-    transition:color 0.3s ease;
+    transition:color 0.35s ease;
   }
   .cat-panel.active .cat-panel-label{ color:var(--accent); }
   .cat-panel-mark{
     align-self:flex-end;
-    width:8px; height:8px; border:1px solid var(--line);
-    transition:border-color 0.3s ease, background-color 0.3s ease;
+    width:8px; height:8px; border:1px solid rgba(255,255,255,0.28);
+    transition:border-color 0.35s ease, background-color 0.35s ease, transform 0.45s cubic-bezier(.2,.7,.2,1);
   }
-  .cat-panel.active .cat-panel-mark{ border-color:var(--accent); background:var(--accent); }
+  .cat-panel.active .cat-panel-mark{ border-color:var(--accent); background-color:var(--accent); }
+  .cat-panel:focus-visible{ border-color:var(--ink); box-shadow:0 0 0 1px var(--ink); }
+  .cat-panel:focus-visible .cat-panel-label{ color:var(--ink); }
+  @media (hover:hover){
+    .cat-panel:hover{ transform:translateY(-4px); }
+    .cat-panel:hover::before{ animation:catScan 0.9s cubic-bezier(.4,.1,.3,1) 1; }
+    .cat-panel:hover .cat-panel-index{ opacity:1; }
+    .cat-panel:hover .cat-panel-mark{ transform:translate(-3px, -3px) scale(1.25); }
+    .cat-panel:not(.active):hover{
+      border-color:rgba(242,240,234,0.62);
+      background-color:rgba(255,255,255,0.09);
+      box-shadow:0 0 22px rgba(242,240,234,0.07);
+    }
+    .cat-panel:not(.active):hover .cat-panel-label{ color:var(--ink); }
+    .cat-panel:not(.active):hover .cat-panel-mark{ border-color:var(--ink); }
+  }
 
   @media (max-width:900px){
     .cat-panel{ width:150px; height:88px; padding:12px 11px; }
@@ -459,62 +492,91 @@
     .cat-panel{ width:auto; height:74px; padding:10px 12px; }
   }
 
-  .work-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-top:30px; }
-  .work-card{
-    position:relative; overflow:hidden; background:var(--card);
-    aspect-ratio:4/5; cursor:pointer;
-    border:1px solid var(--line);
-    transition:border-color 0.3s ease;
+  /* Artwork: three columns (two on tablets, one on phones). Each card takes
+     its artwork's own proportions — nothing is cropped — and is placed in the
+     shortest column by layoutCategoryGrid(). Positions use left / top so the
+     entrance animations are free to use transform. */
+  .work-grid{ position:relative; margin-top:30px; }
+  .work-grid.is-switching{ pointer-events:none; }
+  .work-card{ --cap:0px; position:absolute; cursor:pointer; outline:none; }   /* --cap: room for the caption under the image (touch) */
+  .work-card.is-waiting{ opacity:0; }
+  .work-frame{
+    position:absolute; inset:0 0 var(--cap); overflow:hidden; background:var(--card);
+    border:1px solid var(--line); transition:border-color 0.35s ease;
   }
-  .work-card:hover{ border-color:var(--muted); }
-  .work-card img{
+  .work-frame img{
     width:100%; height:100%; object-fit:cover; display:block;
-    filter:contrast(1.02); transition:transform 1.4s ease;
+    filter:contrast(1.02); transition:transform 0.9s cubic-bezier(.2,.7,.2,1);
   }
-  .work-card:hover img{ transform:scale(1.035); }
   .work-index{
-    position:absolute; top:12px; left:12px; z-index:2;
-    font-family:'Retron2000', sans-serif; font-size:10px; letter-spacing:0.1em;
-    color:var(--ink); opacity:0.55; pointer-events:none;
-    transition:opacity 0.3s ease;
+    position:absolute; top:10px; left:10px; z-index:2; padding:3px 6px; background:rgba(10,10,11,0.5);
+    font-family:'Retron2000', sans-serif; font-size:10px; line-height:1.3; letter-spacing:0.1em;
+    color:rgba(242,240,234,0.75); pointer-events:none;
+    transition:color 0.3s ease;
   }
-  .work-card:hover .work-index{ opacity:0.9; }
   .work-card-mark{
-    position:absolute; top:12px; right:12px; z-index:2;
-    width:7px; height:7px; border:1px solid rgba(255,255,255,0.55);
+    position:absolute; top:14px; right:14px; z-index:2;
+    width:7px; height:7px; border:1px solid rgba(255,255,255,0.7); box-shadow:0 0 0 1px rgba(10,10,11,0.35);
     pointer-events:none; transition:background-color 0.3s ease;
   }
-  .work-card:hover .work-card-mark{ background:var(--accent); border-color:var(--accent); }
+  /* Corner brackets just outside the frame, drawn in on hover. */
+  .work-corners{ position:absolute; inset:-5px -5px calc(var(--cap, 0px) - 5px); pointer-events:none; opacity:0; transform:scale(1.015); transition:opacity 0.3s ease, transform 0.45s cubic-bezier(.2,.7,.2,1); }
+  .work-corners::before, .work-corners::after{ content:''; position:absolute; width:13px; height:13px; border:solid rgba(242,240,234,0.9); }
+  .work-corners::before{ left:0; top:0; border-width:1px 0 0 1px; }
+  .work-corners::after{ right:0; bottom:0; border-width:0 1px 1px 0; }
   .work-meta{
-    position:absolute; left:0; right:0; bottom:0; padding:20px;
-    background:linear-gradient(to top, rgba(20,19,17,0.6), transparent);
-    color:#F5F3EF; opacity:0; transform:translateY(6px);
-    transition:opacity 0.4s ease, transform 0.4s ease;
+    position:absolute; left:1px; right:1px; bottom:1px; padding:34px 16px 14px; pointer-events:none;
+    background:linear-gradient(to top, rgba(10,10,11,0.82), rgba(10,10,11,0));
+    color:#F5F3EF; opacity:0; transform:translateY(8px);
+    transition:opacity 0.35s ease, transform 0.45s cubic-bezier(.2,.7,.2,1);
   }
-  .work-card:hover .work-meta{ opacity:1; transform:translateY(0); }
-  .work-meta .title{ font-family:'Retron2000', sans-serif; font-style:italic; font-size:19px; }
+  .work-meta .title{ font-family:'Retron2000', sans-serif; font-style:italic; font-size:18px; line-height:1.25; }
   .work-meta .medium{
     font-family:'Retron2000', sans-serif; font-size:10px; letter-spacing:0.08em;
     text-transform:uppercase; opacity:0.85; margin-top:4px;
   }
+  .work-card:focus-visible .work-frame{ border-color:var(--ink); }
+  .work-card:focus-visible .work-corners{ opacity:1; transform:none; }
+  .work-card:focus-visible .work-meta{ opacity:1; transform:none; }
+  @media (hover:hover){
+    .work-card:hover .work-frame{ border-color:rgba(242,240,234,0.6); }
+    .work-card:hover .work-frame img{ transform:scale(1.02); }
+    .work-card:hover .work-index{ color:var(--ink); }
+    .work-card:hover .work-card-mark{ background-color:var(--accent); border-color:var(--accent); }
+    .work-card:hover .work-corners{ opacity:1; transform:none; }
+    .work-card:hover .work-meta{ opacity:1; transform:none; }
+  }
+  /* Touch: no hover, so the title is always shown — under the image, clear of the artwork. */
+  @media (hover:none){
+    .work-card{ --cap:54px; }
+    .work-meta{ opacity:1; transform:none; left:0; right:0; bottom:0; height:var(--cap); padding:9px 0 0; background:none; }
+    .work-meta .title{ font-size:16px; }
+    .work-meta .title, .work-meta .medium{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  }
   .work-card[data-video]::after{
-    content:''; position:absolute; top:50%; left:50%;
+    content:''; position:absolute; top:calc((100% - var(--cap)) / 2); left:50%;
     width:50px; height:50px; transform:translate(-50%, -50%);
     border-radius:50%; background:rgba(10,10,11,0.55);
-    border:1px solid rgba(255,255,255,0.5); pointer-events:none;
+    border:1px solid rgba(255,255,255,0.5); pointer-events:none; z-index:1;
     transition:transform 0.3s ease, background 0.3s ease;
   }
   .work-card[data-video]::before{
-    content:''; position:absolute; top:50%; left:calc(50% + 3px);
+    content:''; position:absolute; top:calc((100% - var(--cap)) / 2); left:calc(50% + 3px);
     width:0; height:0; border-style:solid; border-width:8px 0 8px 13px;
     border-color:transparent transparent transparent #F5F3EF;
-    transform:translate(-50%, -50%); pointer-events:none; z-index:1;
+    transform:translate(-50%, -50%); pointer-events:none; z-index:2;
   }
   .work-card[data-video]:hover::after{ transform:translate(-50%, -50%) scale(1.1); }
   .empty-state{ color:var(--muted); font-size:14px; padding:40px 0; }
+  /* Category with no work yet: the same message in a quiet technical frame. */
+  .work-empty{ position:relative; display:flex; align-items:center; justify-content:center; min-height:240px; padding:40px 24px; text-align:center;
+    border:1px solid var(--line); background:repeating-linear-gradient(135deg, rgba(242,240,234,0.022) 0 1px, transparent 1px 11px); }
+  .work-empty .work-corners{ opacity:0.7; transform:none; }
 
-  @media (max-width:860px){
-    .work-grid{ grid-template-columns:repeat(2, 1fr); }
+  @media (prefers-reduced-motion:reduce){
+    .cat-panel, .cat-panel *, .work-frame, .work-frame img, .work-corners, .work-meta, .work-card-mark{ transition:none !important; }
+    .cat-panel:hover, .cat-panel:hover .cat-panel-mark, .work-card:hover .work-frame img{ transform:none !important; }
+    .cat-panel::before{ animation:none !important; }
   }
 
   /* ---------- GALLERY SCREEN ----------
@@ -1605,7 +1667,8 @@
     subOptions[cat].forEach(([sub, label], i) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'cat-panel' + (sub === state.sub ? ' active' : '');
+      btn.className = 'cat-panel';
+      btn.dataset.sub = sub;
       const index = document.createElement('span');
       index.className = 'cat-panel-index';
       index.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(subOptions[cat].length).padStart(2, '0');
@@ -1616,11 +1679,15 @@
       mark.className = 'cat-panel-mark';
       btn.appendChild(index);
       btn.appendChild(labelEl);
+      const hatch = document.createElement('span');
+      hatch.className = 'cat-panel-hatch';
       btn.appendChild(mark);
+      btn.appendChild(hatch);
       btn.addEventListener('click', (e) => {
+        if(state.sub === sub) return;
         state.sub = sub;
-        renderCategoryFilters(cat);
-        renderCategoryGrid();
+        markCategoryFilters();
+        switchCategoryGrid();
         syncRoute('category', true);
       });
       subRow.appendChild(btn);
@@ -1637,43 +1704,70 @@
       const yearRow = document.createElement('div');
       yearRow.className = 'sub-filters';
       const allYearBtn = document.createElement('button');
-      allYearBtn.className = 'sub-filter-btn' + (state.year === 'all' ? ' active' : '');
+      allYearBtn.className = 'sub-filter-btn';
+      allYearBtn.dataset.year = 'all';
       allYearBtn.textContent = 'All Years';
       allYearBtn.addEventListener('click', (e) => {
         state.year = 'all';
-        renderCategoryFilters(cat);
-        renderCategoryGrid();
+        markCategoryFilters();
+        switchCategoryGrid();
       });
       yearRow.appendChild(allYearBtn);
 
       years.forEach(y => {
         const btn = document.createElement('button');
-        btn.className = 'sub-filter-btn' + (state.year === y ? ' active' : '');
+        btn.className = 'sub-filter-btn';
+        btn.dataset.year = y;
         btn.textContent = y;
         btn.addEventListener('click', (e) => {
           state.year = y;
-          renderCategoryFilters(cat);
-          renderCategoryGrid();
+          markCategoryFilters();
+          switchCategoryGrid();
         });
         yearRow.appendChild(btn);
       });
       area.appendChild(yearRow);
     }
+    markCategoryFilters();
   }
 
-  // Shared work-card factory — used by both the category grid and the
-  // gallery screen so the two stay visually identical by construction.
+  // Selected states, updated in place so they can ease between panels.
+  function markCategoryFilters(){
+    document.querySelectorAll('#categoryFilterArea [data-sub], #categoryFilterArea [data-year]').forEach(btn => {
+      const on = btn.dataset.sub ? btn.dataset.sub === state.sub : btn.dataset.year === state.year;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  // Artwork proportions by thumbnail URL, so revisits lay out immediately.
+  const workRatios = new Map();
+  // YouTube's hqdefault stills are 4:3 with the black bars baked in; showing
+  // them at 16:9 hides only the bars.
+  const isPaddedStill = (src) => /img\.youtube\.com\/.*\/(hq|sd)?default\.jpg/.test(src);
+  const categoryMotionOff = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   function buildWorkCard(item, i, total, onClick){
+    const src = item.thumb || item.full;
     const card = document.createElement('div');
-    card.className = 'work-card';
+    card.className = 'work-card is-waiting';
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', 'Open ' + item.title);
     if(item.video) card.setAttribute('data-video', '');
 
+    const frame = document.createElement('div');
+    frame.className = 'work-frame';
     const img = document.createElement('img');
-    img.src = item.thumb || item.full;
     img.alt = item.title;
-    img.loading = 'lazy';
     img.decoding = 'async';
-    card.appendChild(img);
+    frame.appendChild(img);
+
+    const meta = document.createElement('div');
+    meta.className = 'work-meta';
+    meta.innerHTML = '<div class="title">' + item.title + '</div><div class="medium">' + item.caption + '</div>';
+    card.appendChild(frame);
+    card.appendChild(meta);
 
     const index = document.createElement('span');
     index.className = 'work-index';
@@ -1684,33 +1778,147 @@
     mark.className = 'work-card-mark';
     card.appendChild(mark);
 
-    const meta = document.createElement('div');
-    meta.className = 'work-meta';
-    meta.innerHTML = '<div class="title">' + item.title + '</div><div class="medium">' + item.caption + '</div>';
-    card.appendChild(meta);
+    const corners = document.createElement('span');
+    corners.className = 'work-corners';
+    card.appendChild(corners);
+
+    card.workSrc = src;
+    card.sized = new Promise(resolve => {
+      if(isPaddedStill(src)) workRatios.set(src, src.includes('/1oi1Idz7VcQ/') ? 2.28 : 16 / 9);   // Cream Bottle was shot wider than 16:9
+      if(workRatios.has(src)) resolve();
+      img.addEventListener('load', () => {
+        if(!workRatios.has(src) && img.naturalWidth) workRatios.set(src, img.naturalWidth / img.naturalHeight);
+        resolve();
+      }, { once: true });
+      img.addEventListener('error', resolve, { once: true });
+    });
+    img.src = src;
 
     card.addEventListener('click', onClick);
+    card.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); onClick(); }
+    });
     return card;
   }
 
-  function renderCategoryGrid(){
+  // Place every card at its artwork's proportions, each in the shortest
+  // column (leftmost when level). DOM order stays the project order.
+  function layoutCategoryGrid(){
     const grid = document.getElementById('categoryGrid');
-    grid.innerHTML = '';
+    const cards = grid.querySelectorAll('.work-card');
+    const W = grid.clientWidth;
+    if(!W || !cards.length) return;
+    const vw = window.innerWidth;
+    const cols = vw <= 560 ? 1 : vw <= 860 ? 2 : 3;
+    const gap = vw <= 860 ? 16 : 20;
+    const colW = (W - gap * (cols - 1)) / cols;
+    const cap = parseFloat(getComputedStyle(cards[0]).getPropertyValue('--cap')) || 0;
+    const bottoms = new Array(cols).fill(0);
+    cards.forEach(card => {
+      const h = Math.round(colW / (workRatios.get(card.workSrc) || 16 / 9)) + cap;
+      const min = Math.min(...bottoms);
+      const c = bottoms.findIndex(b => b - min < 6);
+      card.style.width = colW + 'px';
+      card.style.height = h + 'px';
+      card.style.left = c * (colW + gap) + 'px';
+      card.style.top = bottoms[c] + 'px';
+      bottoms[c] += h + gap;
+    });
+    grid.style.height = Math.max(...bottoms) - gap + 'px';
+  }
+
+  let categoryRun = 0;           // bumped by every render / switch, so stale steps drop out
+  let categoryObserver = null;
+  let categoryOpening = false;
+
+  function renderCategoryGrid(){
+    const run = ++categoryRun;
+    const grid = document.getElementById('categoryGrid');
+    if(categoryObserver){ categoryObserver.disconnect(); categoryObserver = null; }
+    categoryOpening = false;
+    grid.classList.remove('is-switching');
     const list = WORK_DATA.filter(matchesFilters);
     state.list = list;
+    grid.innerHTML = '';
 
     if(list.length === 0){
+      grid.style.height = '';
       const empty = document.createElement('div');
-      empty.className = 'empty-state';
+      empty.className = 'empty-state work-empty';
       empty.textContent = 'No pieces here yet — check back soon.';
+      const corners = document.createElement('span');
+      corners.className = 'work-corners';
+      empty.appendChild(corners);
       grid.appendChild(empty);
+      if(!categoryMotionOff()) empty.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' });
       return;
     }
 
-    list.forEach((item, i) => {
-      grid.appendChild(buildWorkCard(item, i, list.length, () => openDetail(i)));
+    const cards = list.map((item, i) => {
+      const card = buildWorkCard(item, i, list.length, () => openFromCard(card, i));
+      grid.appendChild(card);
+      return card;
+    });
+    layoutCategoryGrid();
+    // Reveal once the shapes are known (or shortly after, on a slow
+    // connection), then card by card as they come into view.
+    const sizes = Promise.all(cards.map(c => c.sized));
+    sizes.then(() => { if(run === categoryRun) layoutCategoryGrid(); });
+    Promise.race([sizes, new Promise(r => setTimeout(r, 900))]).then(() => {
+      if(run !== categoryRun) return;
+      layoutCategoryGrid();
+      if(categoryMotionOff() || !('IntersectionObserver' in window)){
+        cards.forEach(c => c.classList.remove('is-waiting'));
+        return;
+      }
+      categoryObserver = new IntersectionObserver((entries, io) => {
+        entries.filter(e => e.isIntersecting).forEach((e, k) => {
+          io.unobserve(e.target);
+          e.target.classList.remove('is-waiting');
+          e.target.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 460, delay: Math.min(k, 8) * 45, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+        });
+      }, { rootMargin: '0px 0px -4% 0px' });
+      cards.forEach(c => categoryObserver.observe(c));
     });
   }
+
+  // Filter change: the current artwork eases out, then the new set comes in.
+  // The grid keeps its height until the new layout is ready, so nothing jumps.
+  function switchCategoryGrid(){
+    const run = ++categoryRun;
+    const grid = document.getElementById('categoryGrid');
+    const old = [...grid.children];
+    if(categoryMotionOff() || !old.length){ renderCategoryGrid(); return; }
+    grid.classList.add('is-switching');
+    grid.style.height = grid.offsetHeight + 'px';
+    old.forEach(el => el.animate([{ opacity: getComputedStyle(el).opacity, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px)' }],
+      { duration: 170, easing: 'ease-in', fill: 'forwards' }));
+    setTimeout(() => { if(run === categoryRun) renderCategoryGrid(); }, 180);
+  }
+
+  // Opening a project: a brief push-in on the card, then the project page.
+  function openFromCard(card, i){
+    if(categoryOpening || document.getElementById('categoryGrid').classList.contains('is-switching')) return;
+    if(categoryMotionOff()){ openDetail(i); return; }
+    categoryOpening = true;
+    const run = categoryRun;
+    card.querySelector('img').animate([{ transform: getComputedStyle(card.querySelector('img')).transform }, { transform: 'scale(1.09)' }],
+      { duration: 210, easing: 'cubic-bezier(.4,0,.6,1)' });
+    setTimeout(() => {
+      categoryOpening = false;
+      if(run === categoryRun && screens.category.classList.contains('active')) openDetail(i);
+    }, 190);
+  }
+
+  // Lays the grid out when its screen appears and whenever its width changes.
+  if('ResizeObserver' in window){
+    let lastW = 0;
+    new ResizeObserver(() => {
+      const w = document.getElementById('categoryGrid').clientWidth;
+      if(w && w !== lastW){ lastW = w; layoutCategoryGrid(); }
+    }).observe(document.getElementById('categoryGrid'));
+  } else window.addEventListener('resize', layoutCategoryGrid);
 
   function showCategory(cat, sub){
     state.category = cat;
@@ -5811,7 +6019,7 @@
     function revealScreen(name){
       const scr = screens[name];
       if(!scr || !hasGsap) return;
-      const els = scr.querySelectorAll('.back-btn, .section-head, #categoryFilterArea, .work-grid > :nth-child(-n+9), .ab-profile > *, .ab-panel, .ab-contact, .ab-reel');
+      const els = scr.querySelectorAll('.back-btn, .section-head, #categoryFilterArea, .ab-profile > *, .ab-panel, .ab-contact, .ab-reel');
       if(!els.length) return;
       gsap.from(els, { y: 26, autoAlpha: 0, duration: CLICK.reveal, stagger: 0.05, ease: 'power3.out',
                        delay: 0.05, clearProps: 'transform,opacity,visibility' });
