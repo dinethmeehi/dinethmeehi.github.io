@@ -113,47 +113,85 @@
     color:var(--muted);
   }
 
-  /* ---------- NAV ---------- */
+  /* ---------- NAV ----------
+     Fixed bar: fully transparent at the top of the page, turning into dark
+     glass over the first stretch of scroll (--glass 0 → 1), and compact once
+     scrolled (.is-compact). Both are set by initHeader. body reserves the full height
+     at all times, so the change of size never moves the page. */
+  :root{ --header-h:88px; --header-compact-h:64px; }
+  html{ scroll-padding-top:calc(var(--header-compact-h) + 20px); }   /* keyboard focus / anchors stop clear of the bar */
+  body{ padding-top:var(--header-h); }
   header{
-    position:sticky; top:0; z-index:20;
-    background:rgba(10,10,11,0.72);
-    backdrop-filter:blur(8px);
+    position:fixed; top:0; left:0; right:0; z-index:20;
   }
   nav{
     display:flex; align-items:center; justify-content:flex-end;
-    position:relative;
-    padding:22px 40px; max-width:1180px; margin:0 auto;
+    position:relative; box-sizing:border-box;
+    height:var(--header-h);
+    padding:0 40px; max-width:1180px; margin:0 auto;
+    transition:height 0.35s cubic-bezier(.3,.7,.3,1), row-gap 0.35s cubic-bezier(.3,.7,.3,1);
   }
+  header.is-compact nav{ height:var(--header-compact-h); }
+  /* The glass and its hairline, faded in together by scroll position. */
+  header::before, header::after{
+    content:''; position:absolute; left:0; right:0; bottom:0; z-index:-1; pointer-events:none;
+    opacity:var(--glass, 0);
+    transition:opacity 0.25s ease-out;   /* smooths mouse-wheel steps */
+  }
+  header::before{
+    top:0;
+    background:rgba(12,12,13,0.7);
+    -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  }
+  header::after{ height:1px; background:rgba(242,240,234,0.13); }
   .nav-name{
     position:absolute; left:50%; top:50%; transform:translate(-50%, -50%);
     font-family:'Mono Regular', 'Retron2000', sans-serif;
     font-size:22px; letter-spacing:0.02em;
     display:flex; align-items:center; gap:10px;
     white-space:nowrap;
+    transition:transform 0.35s cubic-bezier(.3,.7,.3,1);
   }
+  header.is-compact .nav-name{ transform:translate(-50%, -50%) scale(0.9); }
   .nav-icons{ display:flex; align-items:center; gap:20px; }
   .nav-icons a{
-    color:var(--muted); display:flex; align-items:center; justify-content:center;
+    position:relative;
+    color:#C4C0B7; display:flex; align-items:center; justify-content:center;
     transition:color 0.25s ease, transform 0.25s ease;
   }
+  .nav-icons a::after{ content:''; position:absolute; inset:-8px; }   /* 40px target around the 24px icon */
   /* Icons drawn a touch larger for legibility — overrides each SVG's
-     inline width/height="18". Everything else (viewBox, stroke, colour,
-     spacing, hover) is unchanged. */
+     inline width/height="18". */
   .nav-icons a svg{ width:24px; height:24px; }
-  .nav-icons a:hover, .nav-icons a:focus-visible{ color:var(--ink); transform:translateY(-2px); }
+  .nav-icons a:hover, .nav-icons a:focus-visible{ color:var(--ink); transform:scale(1.05); }
+
+  @media (min-width:1000px){ .nav-icons{ gap:32px; } }
 
   /* Below ~820px the centred name and right-aligned icons no longer have
      room to coexist (re-measured after the name moved to the wider Mono
      Regular font: overlaps up to ~800px) — fall back to the original left-name/
-     right-icons flow rather than let them collide. The GALLERY pill drops
-     its label and rides along as just its 2x2 glyph so the header row
-     still fits; everything else about it (border, colour, hover, burst)
-     is unchanged. */
+     right-icons flow rather than let them collide. The Archive pill drops
+     its label and rides along as just its 2x2 glyph. */
   @media (max-width:820px){
-    nav{ justify-content:flex-start; gap:8px 12px; padding:14px 14px; flex-wrap:wrap; }
-    .nav-name{ position:static; transform:none; }
+    :root{ --header-h:64px; --header-compact-h:54px; }
+    nav{ justify-content:flex-start; gap:0 12px; padding:0 14px; }
+    .nav-name{ position:static; transform:none; transform-origin:0 50%; }
+    header.is-compact .nav-name{ transform:scale(0.9); }
     .nav-icons{ gap:13px; margin-left:auto; }
+    .nav-icons a::after{ inset:-8px -6px; }
     .nav-gallery-label{ display:none; }
+  }
+  /* Phones: two rows — button and name, then the icons. */
+  @media (max-width:540px){
+    :root{ --header-h:96px; --header-compact-h:80px; }
+    nav{ flex-wrap:wrap; align-content:center; row-gap:8px; }
+    header.is-compact nav{ row-gap:3px; }
+    .nav-icons{ flex:0 0 100%; justify-content:flex-end; }
+    .nav-icons a::after{ inset:-4px -6px -10px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    header::before, header::after, nav, .nav-name, .nav-icons a{ transition:none; }
+    .nav-icons a:hover, .nav-icons a:focus-visible{ transform:none; }
   }
 
   a:focus-visible, button:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
@@ -252,6 +290,8 @@
     justify-content:center;
     padding:40px 40px 60px;
   }
+  /* The taller desktop header takes its extra 7px from here, so the orbs stay put. */
+  @media (min-width:821px){ .home-hero{ min-height:calc(100vh - var(--header-h)); padding-top:33px; } }
   .orb-diagram{
     position:relative;
     width:100%;
@@ -592,7 +632,11 @@
     margin:0;            /* override .back-btn's screen-level margin */
     margin-right:auto;   /* far left; nav's flex-end keeps icons right */
     flex:none;
+    border-color:rgba(255,255,255,0.24);
+    transition:color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
   }
+  .nav-gallery-btn:hover, .nav-gallery-btn:focus-visible{ color:var(--ink); border-color:rgba(255,255,255,0.68); background:rgba(255,255,255,0.04); }
+  .nav-gallery-btn.back-btn:hover .gallery-glyph i, .nav-gallery-btn.back-btn:focus-visible .gallery-glyph i{ background:rgba(255,255,255,0.32); }
   /* #galleryBack, #categoryBack and #aboutBack (the "Home" pill on the
      gallery, category and about screens) now live inside .wrap so their
      left edge lines up exactly with the header's GALLERY pill (both sit
@@ -922,11 +966,9 @@
   .ab-side{ grid-area:profile; align-self:stretch; min-width:0; }
   .ab-profile.is-sticky{ position:sticky; top:var(--ab-top, 96px); }   /* holds once its bottom edge is visible (offset set in JS) */
   /* body's overflow-x:hidden makes it a scroll container, which stops sticky
-     from working. Clip instead, on this screen only; the site header keeps
-     scrolling away with the page as it does everywhere else. */
+     from working. Clip instead, on this screen only. */
   @supports (overflow:clip){
     body:has(#screen-about.active){ overflow-x:clip; }
-    body:has(#screen-about.active) > header{ position:relative; }
   }
   .ab-head{ margin:0 0 40px; }
   .ab-name{ margin:0; font-family:'Retron2000', sans-serif; font-weight:400; font-size:clamp(38px, 4.2vw, 62px); line-height:0.98; letter-spacing:-0.015em; color:var(--ink); }
@@ -1622,9 +1664,10 @@
     if(name === 'gallery' && (prevScreen === 'detail' || prevScreen === 'about')) restoreArchivePosition();
     rootEl.style.scrollBehavior = prevBehavior;
     // The header's GALLERY pill is hidden while the gallery screen itself is
-    // open (you're already there); it stays visible on every other screen.
+    // open (you're already there). Its space is kept, so the header
+    // lines up the same on every screen.
     const galleryBtn = document.getElementById('homeGalleryBtn');
-    if(galleryBtn) galleryBtn.style.display = (name === 'gallery') ? 'none' : '';
+    if(galleryBtn) galleryBtn.style.visibility = (name === 'gallery') ? 'hidden' : '';
     syncRoute(name);
     if(orbTransitionHooks) orbTransitionHooks.afterShow(name, prevScreen);
   }
@@ -3379,6 +3422,24 @@
   document.getElementById('homeGalleryBtn').addEventListener('click', (e) => {
     showGallery();
   });
+
+  // Header: glass fades in with the first 40px of scroll (complete before any
+  // content reaches the bar, and within the short Home page); size goes compact once
+  // the page is scrolled and full again near the top.
+  // Two thresholds, so resting around one of them can't make it flicker.
+  (function initHeader(){
+    const bar = document.querySelector('body > header');
+    let compact = false, glass = -1;
+    const update = () => {
+      const y = window.scrollY;
+      const g = Math.round(Math.min(1, Math.max(0, y / 40)) * 100) / 100;
+      if(g !== glass){ glass = g; bar.style.setProperty('--glass', g); }
+      const next = compact ? y > 10 : y > 36;
+      if(next !== compact){ compact = next; bar.classList.toggle('is-compact', compact); }
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  })();
 
   /* =========================================================
      HOME ORB DIAGRAM — sub-category flyout content
