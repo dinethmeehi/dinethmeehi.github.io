@@ -115,8 +115,15 @@
     will-change:transform, filter;
   }
   /* Phones: a copy of the video with the blur and colour baked in. Redoing the
-     live filter on every video frame made the whole site stutter on them. */
-  .bg-soft #bg-layer{ filter:none; opacity:0.55; will-change:transform, opacity; }
+     live filter on every video frame made the whole site stutter on them.
+     It is painted onto a canvas and the video itself stays invisible: iPhones
+     put a play / pause button on it, and won't start it in Low Power Mode.
+     Until it plays, the canvas shows the video's first frame. */
+  .bg-soft #bg-layer{ filter:none; opacity:0; will-change:auto; }
+  #bg-canvas{
+    position:fixed; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; pointer-events:none;
+    background:url('bg-still-soft.jpg') center / cover; transform:scale(1.15); opacity:0.55; will-change:transform, opacity;
+  }
   #bg-overlay{
     position:fixed;
     inset:0;
@@ -1392,8 +1399,22 @@
   if(window.matchMedia("(max-width:640px), (max-height:500px) and (pointer:coarse)").matches){
     document.documentElement.classList.add("bg-soft");
     const v = document.getElementById("bg-layer");
-    v.poster = "bg-poster-soft.jpg";
+    v.removeAttribute("poster");
     v.src = "bg-soft.mp4";
+    const c = document.createElement("canvas");
+    c.id = "bg-canvas"; c.width = 320; c.height = 180;
+    c.setAttribute("aria-hidden", "true");
+    v.after(c);
+    const paint = c.getContext("2d", { alpha: true });
+    let last = 0, looping = false;
+    const draw = (t) => {
+      if(v.paused){ looping = false; return; }   // keeps the last frame up
+      requestAnimationFrame(draw);
+      if(t - last < 30 || v.readyState < 2) return;   // the video is 30 fps
+      last = t;
+      paint.drawImage(v, 0, 0, c.width, c.height);
+    };
+    v.addEventListener("playing", () => { if(!looping){ looping = true; requestAnimationFrame(draw); } });
   }
 </script>
 <div id="bg-overlay"></div>
@@ -4280,7 +4301,8 @@
   }
   if(!reduceMotion){
     let mouseX = 0, mouseY = 0, ticking = false;
-    const softBg = document.documentElement.classList.contains('bg-soft');
+    const softBg = document.getElementById('bg-canvas');   // phones only
+    const bgMove = softBg || bgLayer;
     function updateBackground(){
       ticking = false;
       const scrollY = window.scrollY;
@@ -4290,8 +4312,8 @@
       const scale = 1.15 + progress * 0.18;
       const panY = scrollY * 0.14;
       const brightness = 0.5 + progress * 0.35;
-      bgLayer.style.transform = 'translate(' + mouseX + 'px, ' + (mouseY - panY) + 'px) scale(' + scale + ') rotate(' + rotate + 'deg)';
-      if(softBg) bgLayer.style.opacity = brightness;   // dims like brightness(), but costs almost nothing
+      bgMove.style.transform = 'translate(' + mouseX + 'px, ' + (mouseY - panY) + 'px) scale(' + scale + ') rotate(' + rotate + 'deg)';
+      if(softBg) softBg.style.opacity = brightness;   // dims like brightness(), but costs almost nothing
       else bgLayer.style.filter = 'blur(2.5px) brightness(' + brightness + ') saturate(0.3)';
     }
     function requestTick(){ if(!ticking){ ticking = true; requestAnimationFrame(updateBackground); } }
