@@ -3074,6 +3074,8 @@
      the page is scrolled to keep the chosen heading where it was, and when
      the pointer leaves downward the showreel is held in place the same way.
      Any scroll by the visitor cancels this. Opening itself is pure CSS.
+     Touch / pen: sections above close at once and the page scrolls just once,
+     as iPhones can't keep up with a correction on every frame (it bounced).
   ========================================================= */
   (function initAboutSections(){
     const root = document.querySelector('#screen-about .ab-panels');
@@ -3102,9 +3104,34 @@
     }
     ['wheel', 'touchmove', 'keydown'].forEach(t => window.addEventListener(t, stopAnchor, { passive: true }));
 
+    // Touch / pen: `change` closes whatever is open above p without animating,
+    // then one scroll puts p's heading back where it was tapped. The page
+    // keeps its height meanwhile, so it can't be cut short near the bottom.
+    const screen = root.closest('.screen');
+    let holdTimer = 0;
+    function switchInPlace(p, change){
+      const above = panels.slice(0, panels.indexOf(p)).map(q => q.querySelector('.ab-panel-body'));
+      const y0 = headOf(p).getBoundingClientRect().top;
+      screen.style.minHeight = screen.offsetHeight + 'px';
+      above.forEach(b => { b.style.transition = 'none'; });
+      change();
+      const drift = headOf(p).getBoundingClientRect().top - y0;
+      if(Math.abs(drift) > 0.5) window.scrollBy({ top: drift, behavior: 'instant' });
+      above.forEach(b => { b.style.transition = ''; });
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => { screen.style.minHeight = ''; }, SETTLE + 80);
+    }
+
     function show(p, keep){
+      const touch = lastPointer === 'touch' || lastPointer === 'pen';
+      if(touch && p && open !== p){ stopAnchor(); switchInPlace(p, () => apply(p)); }
+      else {
+        if(!touch && open !== p && keep && open) anchor(keep);
+        apply(p);
+      }
+    }
+    function apply(p){
       if(open !== p){
-        if(keep && open) anchor(keep);
         open = p;
         panels.forEach(q => {
           const on = q === p;
