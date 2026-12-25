@@ -1807,11 +1807,22 @@
   // change (to cancel itself if something else navigates mid-animation, and
   // to play the fly-out when coming back home).
   let orbTransitionHooks = null;
+  // Leaving a screen only hides it, so its videos would play on unseen. A
+  // YouTube player is swapped for a fresh copy, which loads when next in view.
+  function stopVideos(screen){
+    screen.querySelectorAll('video').forEach(v => v.pause());
+    screen.querySelectorAll('iframe').forEach(f => {
+      const fresh = f.cloneNode(true);
+      fresh.loading = 'lazy';
+      f.replaceWith(fresh);
+    });
+  }
   function showScreen(name){
     const prevScreen = Object.keys(screens).find(k => screens[k].classList.contains('active'));
     if(orbTransitionHooks) orbTransitionHooks.beforeShow(name, prevScreen);
     Object.values(screens).forEach(s => s.classList.remove('active'));
     screens[name].classList.add('active');
+    if(prevScreen && prevScreen !== name) stopVideos(screens[prevScreen]);
     // Jump to the top of the new screen. The page sets scroll-behavior:smooth,
     // which would otherwise animate this scroll on every screen change — turn
     // it off for the jump, then restore it.
