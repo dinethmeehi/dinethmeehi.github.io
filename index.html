@@ -114,6 +114,9 @@
     filter:blur(2.5px) brightness(0.55) saturate(0.3);
     will-change:transform, filter;
   }
+  /* Phones: a copy of the video with the blur and colour baked in. Redoing the
+     live filter on every video frame made the whole site stutter on them. */
+  .bg-soft #bg-layer{ filter:none; opacity:0.55; will-change:transform, opacity; }
   #bg-overlay{
     position:fixed;
     inset:0;
@@ -1384,6 +1387,15 @@
 <div id="cover-screen" role="button" tabindex="0" aria-label="Enter portfolio"><canvas id="cover-3d" aria-hidden="true"></canvas><svg class="cover-mark" viewBox="0 0 340 340" aria-hidden="true"><rect class="cover-shape" x="126" y="75" width="32" height="192" rx="16" style="--dx:-380px;--dy:-30px;--dr:-70deg"></rect><line class="cover-shape" x1="142" y1="55" x2="142" y2="75" style="--dx:-60px;--dy:-420px;--dr:40deg"></line><line class="cover-shape" x1="142" y1="267" x2="142" y2="290" style="--dx:-60px;--dy:420px;--dr:-40deg"></line><rect class="cover-shape" x="184" y="98" width="32" height="192" rx="16" style="--dx:380px;--dy:30px;--dr:70deg"></rect><line class="cover-shape" x1="200" y1="78" x2="200" y2="98" style="--dx:60px;--dy:-420px;--dr:-40deg"></line><line class="cover-shape" x1="200" y1="290" x2="200" y2="312" style="--dx:60px;--dy:420px;--dr:40deg"></line><rect class="cover-shape" x="90" y="110" width="40" height="40" style="--dx:-320px;--dy:-260px;--dr:-90deg"></rect><rect class="cover-shape" x="108" y="128" width="22" height="22" style="--dx:-40px;--dy:-380px;--dr:120deg"></rect><rect class="cover-shape" x="228" y="205" width="40" height="40" style="--dx:320px;--dy:260px;--dr:90deg"></rect><rect class="cover-shape" x="210" y="187" width="22" height="22" style="--dx:40px;--dy:380px;--dr:-120deg"></rect><polygon class="cover-shape" points="78,208 46,268 112,268" style="--dx:-300px;--dy:280px;--dr:60deg"></polygon><polygon class="cover-shape" points="96,224 72,272 128,272" style="--dx:-380px;--dy:100px;--dr:-100deg"></polygon><polygon class="cover-shape" points="262,68 232,116 292,116" style="--dx:300px;--dy:-280px;--dr:-60deg"></polygon><polygon class="cover-shape" points="278,84 256,120 300,120" style="--dx:380px;--dy:-100px;--dr:100deg"></polygon><rect class="cover-shape" x="105" y="155" width="90" height="32" style="--dx:-420px;--dy:0px;--dr:-45deg"></rect><rect class="cover-shape" x="145" y="190" width="90" height="32" style="--dx:420px;--dy:0px;--dr:45deg"></rect><defs><pattern id="coverGrid" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H5M0 0V5" fill="none" stroke="#F2F0EA" stroke-width="0.45" stroke-opacity="0.4"></path></pattern><linearGradient id="coverHiGrad" gradientUnits="userSpaceOnUse" x1="0" y1="96" x2="0" y2="214"><stop offset="0" stop-color="#fff" stop-opacity="0.55"></stop><stop offset="0.34" stop-color="#fff" stop-opacity="0"></stop></linearGradient><linearGradient id="coverBandGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"></stop><stop offset="0.5" stop-color="#fff" stop-opacity="1"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient><clipPath id="coverDMClip"><text class="cover-wordmark-text" x="170" y="212" font-size="146" letter-spacing="-9" text-anchor="middle">DM</text></clipPath><mask id="coverSolidMask" maskUnits="userSpaceOnUse" x="-40" y="-40" width="420" height="420"><rect id="coverMaskAll" x="-40" y="-40" width="420" height="420" fill="#fff"></rect><g id="coverSolidRows"></g></mask><mask id="coverWireMask" maskUnits="userSpaceOnUse" x="-40" y="-40" width="420" height="420"><rect x="-40" y="-40" width="420" height="420" fill="#fff"></rect><g id="coverWireRows"></g></mask><mask id="coverBandMask" maskUnits="userSpaceOnUse" x="-40" y="-40" width="420" height="420"><rect id="coverBand" x="-40" y="-40" width="420" height="8" fill="url(#coverBandGrad)"></rect></mask></defs><text class="cover-wordmark-text cover-dm-wire" x="170" y="212" font-size="146" letter-spacing="-9" text-anchor="middle" mask="url(#coverWireMask)">DM</text><g class="cover-dm-solid-group" mask="url(#coverSolidMask)"><text class="cover-wordmark-text cover-dm-depth" x="171.4" y="213.4" font-size="146" letter-spacing="-9" text-anchor="middle">DM</text><text class="cover-wordmark-text cover-dm-solid" x="170" y="212" font-size="146" letter-spacing="-9" text-anchor="middle">DM</text><text class="cover-wordmark-text cover-dm-hi" x="170" y="212" font-size="146" letter-spacing="-9" text-anchor="middle">DM</text></g><text class="cover-wordmark-text cover-dm-contour" x="170" y="212" font-size="146" letter-spacing="-9" text-anchor="middle" mask="url(#coverBandMask)">DM</text><g class="cover-dm-scan" clip-path="url(#coverDMClip)"><rect id="coverScanGrid" x="80" y="0" width="190" height="10" fill="url(#coverGrid)"></rect><rect id="coverScanLine" x="80" y="0" width="190" height="1.1" fill="#fff"></rect></g></svg><span class="cover-hint">Click to enter</span></div>
 
 <video id="bg-layer" autoplay muted loop playsinline preload="auto" poster="bg-poster.jpg"><source src="bg.mp4" type="video/mp4"></video>
+<script>
+  // Phones, either way up: use the pre-blurred background (see .bg-soft).
+  if(window.matchMedia("(max-width:640px), (max-height:500px) and (pointer:coarse)").matches){
+    document.documentElement.classList.add("bg-soft");
+    const v = document.getElementById("bg-layer");
+    v.poster = "bg-poster-soft.jpg";
+    v.src = "bg-soft.mp4";
+  }
+</script>
 <div id="bg-overlay"></div>
 <canvas id="wireframe-canvas" aria-hidden="true"></canvas>
 
@@ -4268,6 +4280,7 @@
   }
   if(!reduceMotion){
     let mouseX = 0, mouseY = 0, ticking = false;
+    const softBg = document.documentElement.classList.contains('bg-soft');
     function updateBackground(){
       ticking = false;
       const scrollY = window.scrollY;
@@ -4278,7 +4291,8 @@
       const panY = scrollY * 0.14;
       const brightness = 0.5 + progress * 0.35;
       bgLayer.style.transform = 'translate(' + mouseX + 'px, ' + (mouseY - panY) + 'px) scale(' + scale + ') rotate(' + rotate + 'deg)';
-      bgLayer.style.filter = 'blur(2.5px) brightness(' + brightness + ') saturate(0.3)';
+      if(softBg) bgLayer.style.opacity = brightness;   // dims like brightness(), but costs almost nothing
+      else bgLayer.style.filter = 'blur(2.5px) brightness(' + brightness + ') saturate(0.3)';
     }
     function requestTick(){ if(!ticking){ ticking = true; requestAnimationFrame(updateBackground); } }
     window.addEventListener('scroll', requestTick, { passive: true });
