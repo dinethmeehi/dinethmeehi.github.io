@@ -3361,7 +3361,11 @@
     lbUpdateNav();
   }
 
+  // Set while the viewer fades out; reopening cancels that unfinished close.
+  let lbCancelClose = null;
+
   function openLightbox(src, alt, list, idx){
+    if(lbCancelClose) lbCancelClose();
     LB.list = (Array.isArray(list) && list.length) ? list.slice() : [src];
     LB.idx = (typeof idx === 'number' && idx >= 0) ? idx : 0;
     LB.scale = 1; LB.tx = 0; LB.ty = 0;
@@ -3401,12 +3405,19 @@
       // Only the backdrop's own opacity fade — ignore transitionend events
       // bubbling up from the image (its transform/zoom animations) or buttons.
       if(e && e.target !== lightboxEl) return;
+      if(lbCancelClose) lbCancelClose();
       lightboxEl.classList.remove('active');
       lightboxImgEl.removeAttribute('src');
-      lightboxEl.removeEventListener('transitionend', finish);
     };
-    if(reduceMotion){ finish(); }
-    else { lightboxEl.addEventListener('transitionend', finish); setTimeout(finish, 420); }
+    if(lbCancelClose) lbCancelClose();
+    if(reduceMotion){ finish(); return; }
+    lightboxEl.addEventListener('transitionend', finish);
+    const timer = setTimeout(finish, 420);
+    lbCancelClose = function(){
+      clearTimeout(timer);
+      lightboxEl.removeEventListener('transitionend', finish);
+      lbCancelClose = null;
+    };
   }
 
   if(lightboxEl){
@@ -6853,7 +6864,11 @@
     return true;
   }
   function applyRoute(){
-    const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+    // Browser Back/Forward with the image viewer open: don't leave it over the new page.
+    if(lightboxEl.classList.contains('active')) closeLightbox();
+    let parts = [];
+    try { parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent); }
+    catch(e){ /* malformed address: treated like any unknown one, goes home */ }
     applyingRoute = true;
     try {
       if(parts[0] === 'about') goAbout();
