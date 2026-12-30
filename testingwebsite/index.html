@@ -80,6 +80,7 @@
     --soft:#C4C0B7;                /* icons and pills */
     --mat:#0d0d0e;                 /* behind artwork */
     --cover-depth:#BEBAB2;
+    --ico-hi:#ffffff; --ico-mid:#b4b6bb; --ico-lo:#6a6c71;   /* chrome sun and moon */
     --art-dim:0.42;                /* blurred copy behind an artwork */
   }
   :root{
@@ -105,6 +106,7 @@
     --soft:#45423C;
     --mat:#D9D6CF;
     --cover-depth:#8C877C;
+    --ico-hi:#77797e; --ico-mid:#2c2d30; --ico-lo:#0c0c0d;
     --art-dim:1.15;
     --overlay:
       radial-gradient(ellipse at 50% 0%, rgba(238,236,232,0.1), rgba(232,230,225,0.3) 75%),
@@ -119,19 +121,44 @@
   /* Switching modes cross-fades the whole page, orbs included. */
   ::view-transition-old(root), ::view-transition-new(root){ animation-duration:0.6s; }
 
+  /* The switch: a small chrome cube, fixed bottom right, level with the key
+     hints. The front face is the current mode and the side face the other;
+     each click rolls it a quarter turn (--turn, set by initThemeButton). */
   .theme-btn{
-    position:relative; flex:none; display:flex; align-items:center; justify-content:center;
-    width:24px; height:24px; margin-left:20px; padding:0; border:none; background:none; color:var(--soft); cursor:pointer;
-    transition:color 0.25s ease, transform 0.45s cubic-bezier(.3,.7,.3,1);
+    --s:50px;
+    --chrome:linear-gradient(135deg, #fdfdfd 0%, #8f9196 18%, #f4f4f5 32%, #5d5f64 50%, #d9dadd 64%, #77797e 80%, #ffffff 100%);
+    --glass:radial-gradient(120% 90% at 22% 8%, rgba(255,255,255,0.42), rgba(255,255,255,0.05) 38%, transparent 60%), linear-gradient(155deg, #2b2c30, #060607 60%, #1d1e21);
+    position:fixed; z-index:60; bottom:calc(24px + env(safe-area-inset-bottom)); right:max(24px, calc((100vw - 1180px) / 2 - 18px));
+    width:68px; height:68px; padding:0; border:none; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent;
+    perspective:340px; view-transition-name:theme-cube;
   }
-  .theme-btn::after{ content:''; position:absolute; inset:-10px; }   /* 44px target */
-  .theme-btn svg{ width:24px; height:24px; }
-  .theme-btn:hover, .theme-btn:focus-visible{ color:var(--ink); }
-  :root[data-theme="light"] .theme-btn{ transform:rotate(180deg); }
-  @media (min-width:1000px){ .theme-btn{ margin-left:32px; } }
-  @media (max-width:880px){ .theme-btn{ margin-left:3px; } }
-  @media (max-width:640px){ .theme-btn{ margin-left:auto; margin-right:18px; } }
-  @media (prefers-reduced-motion: reduce){ .theme-btn{ transition:none; } }
+  .theme-cube{
+    position:absolute; left:50%; top:50%; width:var(--s); height:var(--s); margin:calc(var(--s) / -2); transform-style:preserve-3d;
+    transform:rotateX(-20deg) rotateY(-30deg); transition:transform 0.5s cubic-bezier(.2,.7,.2,1);
+  }
+  .theme-cube-roll{ position:absolute; inset:0; transform-style:preserve-3d; transform:rotateY(calc(var(--turn, 0) * -90deg)); transition:transform 0.8s cubic-bezier(.5,0,.15,1); }
+  .theme-face{
+    position:absolute; inset:0; border-radius:5px; background:var(--chrome); backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    transform:rotateY(calc(var(--f) * 90deg)) translateZ(calc(var(--s) / 2));
+  }
+  .theme-face::before{ content:''; position:absolute; inset:3px; border-radius:3px; background:var(--glass); box-shadow:inset 0 0 0 1px rgba(0,0,0,0.45), inset 0 -6px 10px rgba(255,255,255,0.1); }
+  .theme-face svg{ position:absolute; inset:5px; width:calc(100% - 10px); height:calc(100% - 10px); }
+  .theme-face--top{ transform:rotateX(90deg) translateZ(calc(var(--s) / 2)); }
+  .theme-face--top::before{ background:linear-gradient(120deg, #f7f7f8, #9a9ca1 40%, #e6e7e9 55%, #7d7f84); }
+  :root[data-theme="light"] .theme-btn{
+    --glass:radial-gradient(120% 90% at 22% 8%, #ffffff, rgba(255,255,255,0) 55%), linear-gradient(155deg, #f3f3f2, #b9babc 55%, #ececeb);
+    --chrome:linear-gradient(135deg, #ffffff 0%, #6b6d72 18%, #eeeeef 32%, #3c3e42 50%, #cfd0d3 64%, #55575c 80%, #fafafa 100%);
+  }
+  .theme-btn:focus-visible{ outline-offset:0; }
+  @media (hover:hover){ .theme-btn:hover .theme-cube{ transform:rotateX(-26deg) rotateY(-44deg) scale(1.08); } }
+  .theme-btn:active .theme-cube{ transform:rotateX(-20deg) rotateY(-30deg) scale(0.94); }
+  .m-open .theme-btn{ visibility:hidden; }
+  @media (max-width:640px){ .theme-btn{ --s:42px; width:60px; height:60px; right:14px; bottom:calc(14px + env(safe-area-inset-bottom)); } }
+  @media (prefers-reduced-motion: reduce){ .theme-cube, .theme-cube-roll{ transition:none; } }
+  /* Left out of the page's cross-fade, so the roll is seen clearly. */
+  ::view-transition-old(theme-cube){ display:none; }
+  ::view-transition-new(theme-cube){ animation:none; }
+
 
   *{ margin:0; padding:0; box-sizing:border-box; }
   @font-face{
@@ -300,12 +327,12 @@
 
   @media (min-width:1000px){ .nav-icons{ gap:32px; } }
 
-  /* Below ~880px the centred name and right-aligned icons no longer have
+  /* Below ~820px the centred name and right-aligned icons no longer have
      room to coexist (re-measured after the name moved to the wider Mono
      Regular font: overlaps up to ~800px) — fall back to the original left-name/
      right-icons flow rather than let them collide. The Archive pill drops
      its label and rides along as just its 2x2 glyph. */
-  @media (max-width:880px){
+  @media (max-width:820px){
     :root{ --header-h:64px; --header-compact-h:54px; }
     nav{ justify-content:flex-start; gap:0 12px; padding:0 14px; }
     .nav-name{ position:static; transform:none; transform-origin:0 50%; }
@@ -1567,12 +1594,17 @@
         </svg>
       </a>
     </div>
-    <button class="theme-btn" id="themeBtn" type="button" aria-label="Light mode" aria-pressed="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"></path></svg>
-    </button>
     <button class="m-menu-btn" id="mobileMenuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><i></i><i></i></button>
   </nav>
 </header>
+
+<button class="theme-btn" id="themeBtn" type="button" aria-label="Light mode" aria-pressed="false"><span class="theme-cube"><span class="theme-cube-roll"><span class="theme-face" style="--f:0"><svg viewBox="0 0 40 40"><use href="#icoMoon"></use></svg></span><span class="theme-face" style="--f:1"><svg viewBox="0 0 40 40"><use href="#icoSun"></use></svg></span><span class="theme-face" style="--f:2"><svg viewBox="0 0 40 40"><use href="#icoMoon"></use></svg></span><span class="theme-face" style="--f:3"><svg viewBox="0 0 40 40"><use href="#icoSun"></use></svg></span><span class="theme-face theme-face--top"></span></span></span></button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="icoSteel" gradientUnits="userSpaceOnUse" x1="6" y1="4" x2="34" y2="36"><stop offset="0" stop-color="var(--ico-hi)"></stop><stop offset="0.45" stop-color="var(--ico-mid)"></stop><stop offset="0.6" stop-color="var(--ico-hi)"></stop><stop offset="1" stop-color="var(--ico-lo)"></stop></linearGradient>
+  <radialGradient id="icoBall" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#fff"></stop><stop offset="0.5" stop-color="var(--ico-mid)"></stop><stop offset="1" stop-color="var(--ico-lo)"></stop></radialGradient>
+  <g id="icoSun"><g fill="url(#icoSteel)"><path d="M18.2 14L20 1.5L21.8 14Z" transform="rotate(0 20 20)"></path><path d="M18.2 14L20 7L21.8 14Z" transform="rotate(45 20 20)"></path><path d="M18.2 14L20 1.5L21.8 14Z" transform="rotate(90 20 20)"></path><path d="M18.2 14L20 7L21.8 14Z" transform="rotate(135 20 20)"></path><path d="M18.2 14L20 1.5L21.8 14Z" transform="rotate(180 20 20)"></path><path d="M18.2 14L20 7L21.8 14Z" transform="rotate(225 20 20)"></path><path d="M18.2 14L20 1.5L21.8 14Z" transform="rotate(270 20 20)"></path><path d="M18.2 14L20 7L21.8 14Z" transform="rotate(315 20 20)"></path></g><circle cx="20" cy="20" r="6.6" fill="url(#icoBall)"></circle></g>
+  <path id="icoMoon" fill="url(#icoSteel)" d="M17.5 4.5A15.8 15.8 0 1 0 35.8 24.6A13.4 13.4 0 0 1 17.5 4.5Z"></path>
+</defs></svg>
 
 <!-- Phone menu (see MOBILE in the styles). The contact links are copied from the header icons by initMobileMenu. -->
 <div class="m-menu" id="mobileMenu">
@@ -3863,7 +3895,12 @@
   (function initThemeButton(){
     const btn = document.getElementById('themeBtn');
     btn.addEventListener('click', siteTheme.toggle);
-    siteTheme.use(light => btn.setAttribute('aria-pressed', String(light)));
+    let turn = -1;
+    siteTheme.use(light => {
+      btn.setAttribute('aria-pressed', String(light));
+      turn = turn < 0 ? (light ? 1 : 0) : turn + 1;   // always rolls the same way
+      btn.style.setProperty('--turn', turn);
+    });
   })();
 
   (function initHeader(){
@@ -6458,7 +6495,27 @@
     // ---- Light / dark. On black everything here glows (light is added); on
     // the light page the same lines and specks are drawn in dark ink instead.
     trOrbs.forEach(o => { o.lookDark = Object.assign({}, o.look); });
+    // Light mode's chrome: a small studio (sky, dark horizon, bright floor and
+    // two softboxes) for the metal to reflect.
+    const chromeEnv = (function(){
+      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      const g = c.getContext('2d'), sky = g.createLinearGradient(0, 0, 0, 256);
+      [[0, '#ffffff'], [0.3, '#d4d5d8'], [0.47, '#8b8d92'], [0.5, '#17181a'], [0.6, '#4c4e52'], [0.8, '#c9cacc'], [1, '#f4f4f4']].forEach(s => sky.addColorStop(s[0], s[1]));
+      g.fillStyle = sky; g.fillRect(0, 0, 512, 256);
+      g.fillStyle = '#ffffff'; g.fillRect(70, 40, 60, 62); g.fillRect(330, 30, 34, 80);
+      g.fillStyle = '#2a2b2e'; g.fillRect(200, 60, 22, 60); g.fillRect(440, 50, 26, 70);
+      const t = new THREE.CanvasTexture(c);
+      t.mapping = THREE.EquirectangularReflectionMapping;
+      return t;
+    })();
+    const setChrome = (m, light, rough, metal, envK) => {
+      m.envMap = light ? chromeEnv : null;
+      m.metalness = light ? 1 : metal; m.roughness = light ? 0.12 : rough; m.envMapIntensity = light ? 1 : envK;
+      m.needsUpdate = true;
+    };
     siteTheme.use(function applyOrbTheme(light){
+      setChrome(orbModelMaterial, light, 0.75, 0.05, 0);
+      setChrome(satMesh.material, light, 0.35, 0.1, 1);
       const ink = light ? 0x1C1B19 : 0xF2F0EA;
       const blend = light ? THREE.NormalBlending : THREE.AdditiveBlending;
       [orbitRing, netLines, netHi].forEach(l => l.material.color.set(ink));
@@ -6466,8 +6523,8 @@
       dsUniforms.uInk.value.set(ink);
       dsObjects.points.material.blending = dsObjects.lines.material.blending = blend;
       energyLight.value = light ? 1 : 0;
-      orbModelMaterial.color.set(light ? 0x7A756C : 0x9a9690);
-      satMesh.material.color.set(light ? 0x3A3732 : 0xEDE9E0);
+      orbModelMaterial.color.set(light ? 0xC4C5C8 : 0x9a9690);
+      satMesh.material.color.set(light ? 0xB4B5B9 : 0xEDE9E0);
       satMesh.material.emissive.set(light ? 0x000000 : 0x2a2822);
       trOrbs.forEach(o => {
         o.wire.material.uniforms.color.value.set(ink);
