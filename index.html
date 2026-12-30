@@ -25,7 +25,7 @@
     function toggle(){
       const next = want = !want;   // from the last click, as the change itself lands a moment later
       try { localStorage.setItem('theme', next ? 'light' : 'dark'); } catch(e){}
-      if(document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(() => apply(next));
+      if(document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(() => apply(next)).ready.catch(() => {});   // a quick second click skips the fade
       else apply(next);
     }
     let saved = null;
