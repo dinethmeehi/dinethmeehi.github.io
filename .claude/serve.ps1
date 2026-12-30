@@ -22,6 +22,7 @@ $mimeMap = @{
     ".jpeg" = "image/jpeg"
     ".svg"  = "image/svg+xml"
     ".mp4"  = "video/mp4"
+    ".mp3"  = "audio/mpeg"
     ".ttf"  = "font/ttf"
     ".pdf"  = "application/pdf"
 }
@@ -41,6 +42,19 @@ while ($listener.IsListening) {
             if (-not $contentType) { $contentType = "application/octet-stream" }
             $bytes = [System.IO.File]::ReadAllBytes($filePath)
             $response.ContentType = $contentType
+            # One request is served at a time, so media goes out in small ranges:
+            # a playing track would otherwise hold up every other file.
+            if ($request.Headers["Range"] -match "^bytes=(\d+)-(\d*)$" -and [long]$Matches[1] -lt $bytes.Length) {
+                $from = [long]$Matches[1]
+                $to = [Math]::Min($from + 262143, $bytes.Length - 1)
+                if ($Matches[2]) { $to = [Math]::Min($to, [long]$Matches[2]) }
+                $response.StatusCode = 206
+                $response.AddHeader("Accept-Ranges", "bytes")
+                $response.AddHeader("Content-Range", "bytes $from-$to/$($bytes.Length)")
+                $part = New-Object byte[] ($to - $from + 1)
+                [Array]::Copy($bytes, $from, $part, 0, $part.Length)
+                $bytes = $part
+            }
             $response.ContentLength64 = $bytes.Length
             $response.OutputStream.Write($bytes, 0, $bytes.Length)
         } else {
